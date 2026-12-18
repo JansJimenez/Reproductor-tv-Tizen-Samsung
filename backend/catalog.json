@@ -1,0 +1,256 @@
+{
+  "movies": [
+    {
+      "id": "cc-tears-of-steel",
+      "tmdb_id": 133757,
+      "title": "Tears of Steel",
+      "year": 2012,
+      "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/440px-Tos-poster.png",
+      "backdrop": "https://mango.blender.org/wp-content/uploads/2012/09/01_thom_celia_bridge.jpg",
+      "description": "Pelicula abierta de ciencia ficcion producida por Blender Foundation (Creative Commons CC-BY 3.0). Disponible en HLS adaptativo, MPEG-DASH y MP4.",
+      "language": "Ingles",
+      "category": "Ciencia Ficcion",
+      "license": "Creative Commons CC-BY 3.0",
+      "mirrors": [
+        {
+          "server": "Unified Streaming (HLS)",
+          "lang": "Ingles",
+          "format": "HLS",
+          "url": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
+        },
+        {
+          "server": "Unified Streaming (DASH)",
+          "lang": "Ingles",
+          "format": "DASH",
+          "url": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.mpd"
+        },
+        {
+          "server": "Google Cloud Open MP4",
+          "lang": "Ingles",
+          "format": "MP4",
+          "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+        }
+      ]
+    },
+    {
+      "id": "cc-sintel",
+      "tmdb_id": 45745,
+      "title": "Sintel",
+      "year": 2010,
+      "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Sintel_poster.jpg/440px-Sintel_poster.jpg",
+      "backdrop": "",
+      "description": "Cortometraje de fantasia y aventura producido por Blender Foundation (Creative Commons CC-BY 3.0). Disponible en HLS adaptativo y MP4.",
+      "language": "Ingles",
+      "category": "Accion",
+      "license": "Creative Commons CC-BY 3.0",
+      "mirrors": [
+        {
+          "server": "Bitmovin Akamai (HLS)",
+          "lang": "Ingles",
+          "format": "HLS",
+          "url": "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+        },
+        {
+          "server": "Bitmovin (DASH)",
+          "lang": "Ingles",
+          "format": "DASH",
+          "url": "https://bitmovin-a.akamaihd.net/content/sintel/sintel.mpd"
+        },
+        {
+          "server": "Google Cloud Open MP4",
+          "lang": "Ingles",
+          "format": "MP4",
+          "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
+        }
+      ]
+    },
+    {
+      "id": "cc-big-buck-bunny",
+      "tmdb_id": 10378,
+      "title": "Big Buck Bunny",
+      "year": 2008,
+      "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/440px-Big_buck_bunny_poster_big.jpg",
+      "backdrop": "",
+      "description": "Comedia animada de codigo abierto del Blender Institute (Creative Commons CC-BY 3.0). Disponible en MPEG-DASH adaptativo y MP4.",
+      "language": "Ingles",
+      "category": "Animacion",
+      "license": "Creative Commons CC-BY 3.0",
+      "mirrors": [
+        {
+          "server": "DASH-IF Akamai (DASH)",
+          "lang": "Ingles",
+          "format": "DASH",
+          "url": "https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd"
+        },
+        {
+          "server": "Google Cloud Open MP4",
+          "lang": "Ingles",
+          "format": "MP4",
+          "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+        }
+      ]
+    },
+    {
+      "id": "cc-elephants-dream",
+      "tmdb_id": 10376,
+      "title": "Elephants Dream",
+      "year": 2006,
+      "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Elephants_Dream_poster_source.jpg/440px-Elephants_Dream_poster_source.jpg",
+      "backdrop": "",
+      "description": "Primera pelicula abierta creada con software libre por Orange Open Movie Project / Blender Foundation (Creative Commons CC-BY 2.5).",
+      "language": "Ingles",
+      "category": "Ciencia Ficcion",
+      "license": "Creative Commons CC-BY 2.5",
+      "mirrors": [
+        {
+          "server": "Google Cloud Open MP4",
+          "lang": "Ingles",
+          "format": "MP4",
+          "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+        }
+      ]
+    },
+    {
+      "id": "pd-night-living-dead",
+      "tmdb_id": 10331,
+      "title": "Night of the Living Dead",
+      "year": 1968,
+      "poster": "https://archive.org/services/img/night_of_the_living_dead",
+      "backdrop": "",
+      "description": "Clasico de terror dirigido por George A. Romero en dominio publico, alojado oficialmente en Internet Archive.",
+      "language": "Ingles",
+      "category": "Terror",
+      "license": "Dominio Publico (Internet Archive)",
+      "mirrors": [
+        {
+          "server": "Internet Archive (MP4)",
+          "lang": "Ingles",
+          "format": "MP4",
+          "url": "https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead_512kb.mp4"
+        }
+      ]
+    },
+    {
+      "id": "pd-charade-1963",
+      "tmdb_id": 4808,
+      "title": "Charade",
+      "year": 1963,
+      "poster": "https://archive.org/services/img/Charade1963",
+      "backdrop": "",
+      "description": "Comedia romantica de suspenso con Audrey Hepburn y Cary Grant en dominio publico, alojada oficialmente en Internet Archive.",
+      "language": "Ingles",
+      "category": "Suspenso",
+      "license": "Dominio Publico (Internet Archive)",
+      "mirrors": [
+        {
+          "server": "Internet Archive (MP4)",
+          "lang": "Ingles",
+          "format": "MP4",
+          "url": "https://archive.org/download/Charade1963/Charade1963.mp4"
+        }
+      ]
+    }
+  ],
+  "series": [
+    {
+      "id": "pd-sherlock-holmes-1954",
+      "tmdb_id": 3601,
+      "title": "Sherlock Holmes (1954)",
+      "year": 1954,
+      "poster": "https://archive.org/services/img/SherlockHolmesTV",
+      "backdrop": "",
+      "description": "Serie clasica de misterio en dominio publico protagonizada por Ronald Howard, disponible oficialmente en Internet Archive.",
+      "language": "Ingles",
+      "category": "Drama",
+      "license": "Dominio Publico (Internet Archive)",
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "title": "The Case of the Cunningham Heritage",
+              "mirrors": [
+                {
+                  "server": "Internet Archive (MP4)",
+                  "lang": "Ingles",
+                  "format": "MP4",
+                  "url": "https://archive.org/download/SherlockHolmesTV/Sherlock_Holmes_-_01_-_The_Case_of_the_Cunningham_Heritage_512kb.mp4"
+                }
+              ]
+            },
+            {
+              "episode": 2,
+              "title": "The Case of Lady Beryl",
+              "mirrors": [
+                {
+                  "server": "Internet Archive (MP4)",
+                  "lang": "Ingles",
+                  "format": "MP4",
+                  "url": "https://archive.org/download/SherlockHolmesTV/Sherlock_Holmes_-_02_-_The_Case_of_Lady_Beryl_512kb.mp4"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "anime": [
+    {
+      "id": "cc-blender-open-shorts",
+      "title": "Blender Studio Open Animation",
+      "year": 2010,
+      "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Sintel_poster.jpg/440px-Sintel_poster.jpg",
+      "backdrop": "",
+      "description": "Antologia de animacion abierta con licencia Creative Commons (Blender Foundation) en calidad adaptativa HLS y MPEG-DASH.",
+      "language": "Ingles",
+      "category": "Animacion",
+      "license": "Creative Commons CC-BY 3.0",
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "title": "Sintel (HLS Adaptativo)",
+              "mirrors": [
+                {
+                  "server": "Bitmovin Akamai (HLS)",
+                  "lang": "Ingles",
+                  "format": "HLS",
+                  "url": "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+                },
+                {
+                  "server": "Bitmovin (DASH)",
+                  "lang": "Ingles",
+                  "format": "DASH",
+                  "url": "https://bitmovin-a.akamaihd.net/content/sintel/sintel.mpd"
+                }
+              ]
+            },
+            {
+              "episode": 2,
+              "title": "Big Buck Bunny (DASH Adaptativo)",
+              "mirrors": [
+                {
+                  "server": "DASH-IF Akamai (DASH)",
+                  "lang": "Ingles",
+                  "format": "DASH",
+                  "url": "https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd"
+                },
+                {
+                  "server": "Google Cloud Open MP4",
+                  "lang": "Ingles",
+                  "format": "MP4",
+                  "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "channels_24_7": []
+}

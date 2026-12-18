@@ -1,0 +1,957 @@
+{
+  "ok": true,
+  "updated_at": 1797198368,
+  "language": "es-MX",
+  "series": [
+    {
+      "order": 1,
+      "tmdb_id": 12609,
+      "title": "Dragon Ball",
+      "canonical_title": "Dragon Ball",
+      "year": "1986",
+      "year_range": "1986-1989",
+      "rating": 8.3,
+      "seasons_count": 1,
+      "episodes_count": 153,
+      "sagas": [
+        "Saga de Pilaf",
+        "21° Torneo de Artes Marciales",
+        "Ejército de la Patrulla Roja",
+        "Uranai Baba",
+        "22° Torneo",
+        "Piccolo Daimaku",
+        "23° Torneo"
+      ],
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Dragon Ball",
+          "episode_count": 153,
+          "year": "1986"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/28eMOQ6BY1JP7FT1ERzkcfIGrYM.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/30L49n4Dhn7dzuGG50GV3ybMhC3.jpg",
+      "synopsis": "Un joven artista marcial llamado Goku se une a la inventora Bulma y a otros peculiares aliados en una aventura por todo el mundo para encontrar las siete esferas del dragón, unos orbes místicos capaces de invocar a un dragón que concede deseos.",
+      "genres": [
+        "Dragon Ball",
+        "Anime",
+        "Acción"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 2,
+      "tmdb_id": 12971,
+      "title": "Dragon Ball Z",
+      "canonical_title": "Dragon Ball Z",
+      "year": "1989",
+      "year_range": "1989-1996",
+      "rating": 8.4,
+      "seasons_count": 9,
+      "episodes_count": 291,
+      "sagas": [
+        "Saga Saiyajin",
+        "Saga de Namek y Freezer",
+        "Saga de Garlic Jr.",
+        "Saga de los Androides y Cell",
+        "Torneo del Otro Mundo",
+        "Saga de Majin Buu"
+      ],
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1: Saga de los Saiyajins",
+          "episode_count": 39,
+          "year": "1989"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2: Saga de Namek",
+          "episode_count": 35,
+          "year": "1990"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3: Saga de Freezer",
+          "episode_count": 33,
+          "year": "1991"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4: Saga de Garlick Jr y Androides",
+          "episode_count": 32,
+          "year": "1991"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5: Saga de Cell",
+          "episode_count": 26,
+          "year": "1992"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6: Saga de los juegos de Cell",
+          "episode_count": 29,
+          "year": "1992"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7: Saga del otro mundo y de Gran Saiyaman (25° Tenkaichi Budokai)",
+          "episode_count": 25,
+          "year": "1993"
+        },
+        {
+          "season": 8,
+          "name": "Temporada 8: Saga de Babidi & Majin Bu",
+          "episode_count": 34,
+          "year": "1994"
+        },
+        {
+          "season": 9,
+          "name": "Temporada 9: Saga de la Fusión & Kid Bu",
+          "episode_count": 38,
+          "year": "1995"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/ogH4r9HsimigseBNLzHn4uVNOxh.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/ydf1CeiBLfdxiyNTpskM0802TKl.jpg",
+      "synopsis": "Sigue las aventuras de Goku y sus amigos mientras enfrentan nuevas amenazas que ponen en peligro a la Tierra. Entre intensas batallas, increíbles transformaciones y grandes dosis de humor, Goku deberá superar sus propios límites para proteger a quienes más quiere.",
+      "genres": [
+        "Dragon Ball",
+        "Anime",
+        "Acción"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 3,
+      "tmdb_id": 12697,
+      "title": "Dragon Ball GT",
+      "canonical_title": "Dragon Ball GT",
+      "year": "1996",
+      "year_range": "1996-1997",
+      "rating": 7.7,
+      "seasons_count": 1,
+      "episodes_count": 64,
+      "sagas": [
+        "Esferas del Dragón Negras",
+        "Saga de Baby",
+        "Saga de Super 17",
+        "Saga de los Dragones Oscuros"
+      ],
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 64,
+          "year": "1996"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/5CrpF8eg9gPxmvpOAVLOrnaC8pD.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/xLoQu249IIlQtFsFgF6VZhMYWfz.jpg",
+      "synopsis": "Han pasado diez años desde que Goku dejó a sus amigos y familiares para perfeccionar sus habilidades. Pero Goku pronto se encuentra desamparado contra el poder místico de las esferas de Dragón y un deseo accidental hecho por el tortuoso Emperador Pilaf. Su deseo; Que Goku vuelva a ser un niño! No de",
+      "genres": [
+        "Dragon Ball",
+        "Anime",
+        "Acción"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 4,
+      "tmdb_id": 61709,
+      "title": "Dragon Ball Z Kai",
+      "canonical_title": "Dragon Ball Z Kai",
+      "year": "2009",
+      "year_range": "2009-2015",
+      "rating": 7.5,
+      "seasons_count": 6,
+      "episodes_count": 158,
+      "sagas": [
+        "Saga Saiyajin (Kai)",
+        "Saga de Freezer (Kai)",
+        "Saga de los Androides y Cell (Kai)",
+        "Los Capítulos Finales (Majin Buu)"
+      ],
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 26,
+          "year": "2009"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 26,
+          "year": "2009"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 25,
+          "year": "2010"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 20,
+          "year": "2010"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 35,
+          "year": "2014"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 26,
+          "year": "2014"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/tBfw3Gw1T4jEmFVAgFZ1O5zdn34.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/oz5zbMBKCUsb7hsbjdxvK8yagPD.jpg",
+      "synopsis": "Dragon Ball Kai es un remake/revisión de la serie Dragon Ball Z, producida en conmemoración de su 20 aniversario. Comenzó a emitirse en abril de 2009. Cuenta con animación mejorada, soporte para imagen en alta definición, nuevos efectos especiales y todas las voces fueron regrabadas por los actores ",
+      "genres": [
+        "Dragon Ball",
+        "Anime",
+        "Acción"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 5,
+      "tmdb_id": 62715,
+      "title": "Dragon Ball Super",
+      "canonical_title": "Dragon Ball Super",
+      "year": "2015",
+      "year_range": "2015-2018",
+      "rating": 8.2,
+      "seasons_count": 1,
+      "episodes_count": 131,
+      "sagas": [
+        "Batalla de los Dioses",
+        "Resurrección de Freezer",
+        "Torneo del Universo 6",
+        "Saga de Goku Black",
+        "Torneo del Poder"
+      ],
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 131,
+          "year": "2015"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/ruLBbIX15HrECgLJ3uZPo6X3YCN.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/qA2UwUQbj05aeBMCuC0mHSQ4loE.jpg",
+      "synopsis": "La trama de la serie tiene lugar después de la batalla contra Pequeño Buu en medio del período de 10 años hacia el Torneo Mundial de las Artes Marciales 28. Está enlazada con las películas Dragon Ball Z: La Batalla de los Dioses y Dragon Ball Z: La Resurrección de F. La historia comienza a finales d",
+      "genres": [
+        "Dragon Ball",
+        "Anime",
+        "Acción"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 6,
+      "tmdb_id": 236994,
+      "title": "Dragon Ball Daima",
+      "canonical_title": "Dragon Ball Daima",
+      "year": "2024",
+      "year_range": "2024-2025",
+      "rating": 8.2,
+      "seasons_count": 1,
+      "episodes_count": 20,
+      "sagas": [
+        "Saga del Reino Demoníaco"
+      ],
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 20,
+          "year": "2024"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/65WbqM4xMfslBxuY3zbztlrEb5t.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/oUmWLyeko3kYdUr8DBLIsxwcugl.jpg",
+      "synopsis": "Debido a una conspiración, Goku y sus amigos se vuelven pequeños. ¿Qué tipo de aventura les espera a Goku, al Supremo Kaio y a los nuevos personajes Glorio y Panzy en este mundo desconocido, el “Reino de los Demonios”?",
+      "genres": [
+        "Dragon Ball",
+        "Anime",
+        "Acción"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 7,
+      "tmdb_id": 80020,
+      "title": "Dragon Ball Heroes",
+      "canonical_title": "Super Dragon Ball Heroes",
+      "year": "2018",
+      "year_range": "2018-2024",
+      "rating": 7.6,
+      "seasons_count": 6,
+      "episodes_count": 54,
+      "sagas": [
+        "Planeta Prisión",
+        "Conflicto Universal",
+        "Big Bang Mission",
+        "Ultra God Mission"
+      ],
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Saga de la Prisión Planetaria",
+          "episode_count": 6,
+          "year": "2018"
+        },
+        {
+          "season": 2,
+          "name": "Saga del Conflicto Universal",
+          "episode_count": 13,
+          "year": "2019"
+        },
+        {
+          "season": 3,
+          "name": "Saga del Génesis Universal",
+          "episode_count": 11,
+          "year": "2020"
+        },
+        {
+          "season": 4,
+          "name": "Saga de la Guerra del Nuevo Espacio-Tiempo",
+          "episode_count": 8,
+          "year": "2021"
+        },
+        {
+          "season": 5,
+          "name": "Saga de la antigua suprema kaioshin del tiempo",
+          "episode_count": 10,
+          "year": "2022"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 6,
+          "year": "2023"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/79C1S70I2nR4o0WpVETIezT3jyG.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/xlKKD1TXJvh0YYlVPqqQ3g3ZUjM.jpg",
+      "synopsis": "Trunks regresa del futuro para entrenar con Goku y Vegeta. Sin embargo, desaparece sin previo aviso. Entonces el misterioso Fu irrumpe, diciéndoles que Trunks ha sido encarcelado en el Prison Planet, un misterioso complejo en un lugar desconocido en los universos. El grupo busca las bolas de dragón ",
+      "genres": [
+        "Dragon Ball",
+        "Anime",
+        "Acción"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    }
+  ],
+  "movies": [
+    {
+      "order": 1,
+      "tmdb_id": 39144,
+      "title": "Dragon Ball: La leyenda de Shen Long",
+      "tmdb_title": "Dragon Ball: La leyenda de Shen Long",
+      "era": "Dragon Ball",
+      "year": "1986",
+      "runtime": 49,
+      "rating": 6.9,
+      "poster": "https://image.tmdb.org/t/p/w500/bNyCoSkJ41uEeya5IW9LQLgq064.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/trUoQPnQy3cAXDx5TknzuBTFiWX.jpg",
+      "synopsis": "En un reino devastado por una maldición, Pansy y un equipo de aventureros liderados por Goku, Bulma y Yamcha buscan las esferas del dragón mientras enfrentan al ejército del rey Gurume y sus aliados.",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 2,
+      "tmdb_id": 39145,
+      "title": "Dragon Ball: La princesa durmiente",
+      "tmdb_title": "Dragon Ball: La princesa durmiente del castillo embrujado",
+      "era": "Dragon Ball",
+      "year": "1987",
+      "runtime": 43,
+      "rating": 6.7,
+      "poster": "https://image.tmdb.org/t/p/w500/zpSMZolR3XnWLkxkc6V3qslDMZl.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/a7yu3kFNsKuDdXlpcElBvBvaoIk.jpg",
+      "synopsis": "Goku y Krillin van a una misión al oeste para recuperar a una misteriosa «princesa». Bulma y sus amigos se les unen y terminan atrapados en el peligro de un castillo maldito.",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 3,
+      "tmdb_id": 116776,
+      "title": "Dragon Ball: Una aventura mística",
+      "tmdb_title": "Dragon Ball: Una aventura mística",
+      "era": "Dragon Ball",
+      "year": "1988",
+      "runtime": 45,
+      "rating": 6.7,
+      "poster": "https://image.tmdb.org/t/p/w500/7f2vIwxEXryqavvgVAcqUe2CG0Q.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/mhwqI7dKEjVwhTbILHM3tZyarTD.jpg",
+      "synopsis": "Goku y Krilin se preparan para entrar a un torneo en Mifan, mientras el emperador y sus aliados buscan las esferas del dragón.",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 4,
+      "tmdb_id": 28609,
+      "title": "Dragon Ball Z: Garlic Jr. inmortal",
+      "tmdb_title": "Dragon Ball Z: ¡Devuélvanme a mi Gohan!",
+      "era": "Dragon Ball Z",
+      "year": "1989",
+      "runtime": 44,
+      "rating": 6.9,
+      "poster": "https://image.tmdb.org/t/p/w500/86ECobJsXdqcBzAKWS56EbawbOK.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/6SFrBoiuioqljN42pbTmyRKccTp.jpg",
+      "synopsis": "¡Gohan ha sido secuestrado! Para empeorar las cosas, el malvado Garlic Jr. está reuniendo las esferas del dragón para desear la inmortalidad. Sólo entonces Garlic Jr. será capaz de tomar el control de la Tierra con el fin de ganarse la venganza por la muerte de su padre. Goku se ",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 5,
+      "tmdb_id": 39100,
+      "title": "Dragon Ball Z: El hombre más fuerte del mundo",
+      "tmdb_title": "Dragon Ball Z: El Hombre más Fuerte de este Mundo",
+      "era": "Dragon Ball Z",
+      "year": "1990",
+      "runtime": 58,
+      "rating": 6.6,
+      "poster": "https://image.tmdb.org/t/p/w500/3ipNfb1BIs6xGORZETfL2rYUy4w.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/pLuoFuzygOdWBRJhLQWSbKeoZ0s.jpg",
+      "synopsis": "La situación empieza con el doctor Uiro quien es revivido con ayuda de las esferas del dragón, debido a que el primero se encontraba cautivo en el hielo de las montañas Tsumisumbri. Ya que desde hacia varios años su cerebro sobrevivía en un cuerpo robótico decidió robar el cuerpo",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": true,
+      "local_id": "ia_mov_DBZ-el-hombre-mas-fuerte-de-este",
+      "availability_state": "playable"
+    },
+    {
+      "order": 6,
+      "tmdb_id": 39101,
+      "title": "Dragon Ball Z: La batalla más grande del mundo",
+      "tmdb_title": "Dragon Ball Z: La Batalla más Grande de este Mundo está por Comenzar",
+      "era": "Dragon Ball Z",
+      "year": "1990",
+      "runtime": 61,
+      "rating": 6.5,
+      "poster": "https://image.tmdb.org/t/p/w500/dMACJjc8VlCIvz9zlkkosXf5VxQ.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/9mZGGJJP04RBmrzh9XVSfqRXl0d.jpg",
+      "synopsis": "Turles, otro Saiyajin que se salvó de la destrucción del planeta Vegeta, llega a la Tierra. Él siembra la semilla de un árbol sagrado que consume toda la vida del planeta para luego comerse sus frutos y obtener más poder. Goku y los Guerreros Z pelean ante Turles y sus hombres pa",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 7,
+      "tmdb_id": 39323,
+      "title": "Dragon Ball Z: Especial de Bardock",
+      "tmdb_title": "Dragon Ball Z: La Batalla de Freezer contra el Padre de Goku",
+      "era": "Especial",
+      "year": "1990",
+      "runtime": 48,
+      "rating": 7.6,
+      "poster": "https://image.tmdb.org/t/p/w500/bJZR7Q0ETnM39ixLoDpflEOnuHi.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/qZi0WpsdFRIc6sT2jTyWVvFPx0b.jpg",
+      "synopsis": "Episodio especial, 8 años antes de Dragon Ball, en donde un Saiyajin llamado Bardock quién resulta ser el padre de Goku intentará combatir a Freezer para evitar que este destruya a los Saiyajins y al Planeta Vegeta.",
+      "genres": [
+        "Dragon Ball",
+        "Especial",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": true,
+      "local_id": "ia_mov_DBZ-la-batalla-de-freezer-contra",
+      "availability_state": "playable"
+    },
+    {
+      "order": 8,
+      "tmdb_id": 39102,
+      "title": "Dragon Ball Z: Goku es un Super Saiyajin",
+      "tmdb_title": "Dragon Ball Z: Goku es un Super Saiyajin",
+      "era": "Dragon Ball Z",
+      "year": "1991",
+      "runtime": 49,
+      "rating": 6.5,
+      "poster": "https://image.tmdb.org/t/p/w500/yazs994GuaRcPio5F17DLTtQJSY.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/jznY4TwOaVWZJoXA3D5FkvX3cUc.jpg",
+      "synopsis": "El malvado hechicero Slug, habitante del Planeta Nameku, desterrado hace mucho tiempo a causa de sus fechorías, llega a la Tierra en una nave espacial. Su fin es reunir las esferas del dragón para recuperar la juventud y convertir el planeta en un sitio adecuado para el ejército ",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 9,
+      "tmdb_id": 24752,
+      "title": "Dragon Ball Z: Los rivales más poderosos",
+      "tmdb_title": "Dragon Ball Z: Los Rivales más Poderosos",
+      "era": "Dragon Ball Z",
+      "year": "1991",
+      "runtime": 48,
+      "rating": 7.0,
+      "poster": "https://image.tmdb.org/t/p/w500/gGXvBMTxx4izdnnN8QoD8Kbswsy.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/lQpNbp6T8UFI3iPppm8MGDNcGbc.jpg",
+      "synopsis": "Cooler se entera de la muerte de su hermano menor Freezer a manos de Goku, asi que (junto con sus secuaces, parte rumbo a la tierra con la intención de vengar su muerte. Aunque los sirvientes de Cooler representan alguna que otra dificultad para Goku, el verdadero problema viene ",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 10,
+      "tmdb_id": 39103,
+      "title": "Dragon Ball Z: El regreso de Cooler",
+      "tmdb_title": "Dragon Ball Z: Los Guerreros más Poderosos",
+      "era": "Dragon Ball Z",
+      "year": "1992",
+      "runtime": 46,
+      "rating": 6.5,
+      "poster": "https://image.tmdb.org/t/p/w500/2ivHzBWWprgQKJTB70yVli4HOVu.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/cZD27c2H9wLAsIOeouzqiL4OaBr.jpg",
+      "synopsis": "Cuando Dende, el nuevo kamisama, se entera de que el planeta Namek está en peligro, pide ayuda a Goku y sus amigos para que salven su planeta natal. Al llegar, Goku y los demás se dan cuenta de que una especie de estrella está atacando al planeta. Detrás de todo esto está Cooler,",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 11,
+      "tmdb_id": 39104,
+      "title": "Dragon Ball Z: La pelea de los tres Saiyajin",
+      "tmdb_title": "Dragon Ball Z: La Pelea de los Tres Saiyajin",
+      "era": "Dragon Ball Z",
+      "year": "1992",
+      "runtime": 45,
+      "rating": 7.0,
+      "poster": "https://image.tmdb.org/t/p/w500/29Ny7gjn8hZFUfb2vwfBEHSWGmw.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/1u3yIvWFZaNDSSXmWYCYaNpCBBu.jpg",
+      "synopsis": "El Androide 13, C-14, y C-15 del Dr. Gero son despertados por las computadoras del laboratorio e inmediatamente se dirigen al centro comercial donde Goku está haciendo compras con su familia y amigos, quedando los 3 Saiyajins Goku, Vegeta, Trunks contra Androide 13, C-15 Y C-14 p",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 12,
+      "tmdb_id": 39324,
+      "title": "Dragon Ball Z: Especial de Trunks",
+      "tmdb_title": "Dragon Ball Z: Los dos Guerreros del Futuro Gohan y Trunks",
+      "era": "Especial",
+      "year": "1993",
+      "runtime": 48,
+      "rating": 7.7,
+      "poster": "https://image.tmdb.org/t/p/w500/hiqDBwUsUYj7SexKB5mUZoPYn0.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/o72nw4sK9dmle0bGpHoTIvR5N5y.jpg",
+      "synopsis": "Han pasado trece años desde que los androides comenzaron su matanza y Son Gohan es la única persona que lucha atrás. Él toma al hijo de Bulma Trunks como estudiante e incluso da su propia vida para salvar a Trunks. Ahora Trunks debe encontrar una forma de cambiar este futuro apoc",
+      "genres": [
+        "Dragon Ball",
+        "Especial",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": true,
+      "local_id": "ia_mov_DBZ-los-dos-guerreros-del-futuro",
+      "availability_state": "playable"
+    },
+    {
+      "order": 13,
+      "tmdb_id": 34433,
+      "title": "Dragon Ball Z: El poder invencible",
+      "tmdb_title": "Dragon Ball Z: El Poder Invencible",
+      "era": "Dragon Ball Z",
+      "year": "1993",
+      "runtime": 70,
+      "rating": 7.3,
+      "poster": "https://image.tmdb.org/t/p/w500/5oHgtFLCf8ZbC5Q3hgJ5fVhiE5W.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/xrg1pYVPK1yN0UREAzd1ywoVM6m.jpg",
+      "synopsis": "Durante un descanso de primavera llega a la Tierra Paragus, un Saiyajin sobreviviente, este llega a informarle a Vegeta que han conquistado un nuevo planeta para la raza Saiyajin. Trunks intenta convencer a Vegeta de que es una trampa pero no lo logra por lo que decide acompañara",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 14,
+      "tmdb_id": 39105,
+      "title": "Dragon Ball Z: Los guerreros de plata",
+      "tmdb_title": "Dragon Ball Z: La galaxia corre peligro",
+      "era": "Dragon Ball Z",
+      "year": "1993",
+      "runtime": 51,
+      "rating": 7.2,
+      "poster": "https://image.tmdb.org/t/p/w500/lUVPOjJvU9BLjYT7h6oC9aA4Jpy.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/h5Rvh7TUOLqmY2AOebwSEnHolwB.jpg",
+      "synopsis": "Un misterioso torneo de las artes marciales llama la atención de los guerreros z, al cual deciden entrar. Krillin, Trunks y Gohan pasan a las semifinales, en donde tendrían que enfrentarse contra los discípulos de Satán, pero algo extraño sucede. Al comenzar cada batalla, los gue",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 15,
+      "tmdb_id": 44251,
+      "title": "Dragon Ball Z: El regreso de Broly",
+      "tmdb_title": "Dragon Ball Z: El Regreso del Guerrero Legendario",
+      "era": "Dragon Ball Z",
+      "year": "1994",
+      "runtime": 51,
+      "rating": 6.8,
+      "poster": "https://image.tmdb.org/t/p/w500/daKUEF0jEFJv0CXes48LpaDg3o8.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/2WTjYoswcKZTQrokeUOhY3Xb3mZ.jpg",
+      "synopsis": "Después de ser derrotado por Goku, Broly logra escapar en una capsula hacia la tierra. Goten, Trunks y Videl se encuentran en una aventura recolectando las esferas del dragón llegando a una aldea que estaba siendo amenazada por un monstruo, deciden ayudarlos con la condición que ",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 16,
+      "tmdb_id": 39106,
+      "title": "Dragon Ball Z: El combate final",
+      "tmdb_title": "Dragon Ball Z: El Combate Final",
+      "era": "Dragon Ball Z",
+      "year": "1994",
+      "runtime": 50,
+      "rating": 5.8,
+      "poster": "https://image.tmdb.org/t/p/w500/o6lOkvntqqoJ8jItW7VGlorsuaX.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/fZL8BvRSgDrdpBHiEnJ8ROB0rgN.jpg",
+      "synopsis": "Mr. Satán acepta el desafío de un viejo conocido, Sr. Jaguar, para combatir contra sus bioguerreros. Satán no quiere problemas y prefiere llevarse al androide N°18 para que luche por él. Todo va bien hasta que entra en escena el luchador estrella de Jaguar, un bioguerrero creado ",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 17,
+      "tmdb_id": 39107,
+      "title": "Dragon Ball Z: La fusión de Goku y Vegeta",
+      "tmdb_title": "Dragon Ball Z: La Fusión de Goku y Vegeta",
+      "era": "Dragon Ball Z",
+      "year": "1995",
+      "runtime": 55,
+      "rating": 7.6,
+      "poster": "https://image.tmdb.org/t/p/w500/jazByuCSWAZ1H1DRFtxiBKmbzJ0.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/t9z8Wm8c0HnxfPN9YvXgmueG6De.jpg",
+      "synopsis": "La aventura comienza cuando un habitante adolescente descuida cambiar los tanques “de la máquina del lavadero del alma”, que limpia las almas que van al infierno. Cuando los tanques estallan, el chico de la ciudad es poseído por las fuerzas malignas y se transforma en Janemba, un",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 18,
+      "tmdb_id": 39108,
+      "title": "Dragon Ball Z: El ataque del dragón",
+      "tmdb_title": "Dragon Ball Z: El Ataque Del Dragón",
+      "era": "Dragon Ball Z",
+      "year": "1995",
+      "runtime": 51,
+      "rating": 7.4,
+      "poster": "https://image.tmdb.org/t/p/w500/ldTcRH6A2bQ8rd6hGb5C0I4JjIU.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/b6u42A4TkZzv3TNhZfmfu5bjuFK.jpg",
+      "synopsis": "Los Guerreros Z usan las esferas del dragón para abrir una vieja caja de la que sale un joven llamado Tapión… que reclama que lo devuelvan a la caja o si no la tierra será destruida.",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 19,
+      "tmdb_id": 39148,
+      "title": "Dragon Ball: El camino hacia el más fuerte",
+      "tmdb_title": "Dragon Ball: El camino hacia el poder",
+      "era": "Dragon Ball",
+      "year": "1996",
+      "runtime": 80,
+      "rating": 7.4,
+      "poster": "https://image.tmdb.org/t/p/w500/53pmpjif5eLKJoL2tOe570QovnH.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/cJ2CNxc1AQh5raZgxeQreGKxale.jpg",
+      "synopsis": "Goku y sus amigos buscan las esferas del dragón enfrentándose a la Patrulla Roja en un viaje lleno de combates, capturas y alianzas.",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 20,
+      "tmdb_id": 18095,
+      "title": "Dragon Ball GT: 100 años después",
+      "tmdb_title": "Dragon Ball GT: La Legendaria Esfera de Cuatro Estrellas",
+      "era": "Especial",
+      "year": "1997",
+      "runtime": 46,
+      "rating": 7.0,
+      "poster": "https://image.tmdb.org/t/p/w500/rThEd8HVO0AceDcvu7OhhqZgbVE.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/9VkUkhD1P1tZ27bZNoABjvqlmLZ.jpg",
+      "synopsis": "Goku Jr. es el nieto del legendario Guerrero Z, pero no muestra la valentía de su antepasado. Su abuela Pan está preocupada porque, aunque Goku era fuerte, no fue un saiyajin invencible; su mayor fortaleza era su corazón bondadoso y es lo Pan adoraba de él. Cuando Pan enferma, Go",
+      "genres": [
+        "Dragon Ball",
+        "Especial",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 21,
+      "tmdb_id": 38594,
+      "title": "Dragon Ball: ¡Hey! Goku y sus amigos regresan",
+      "tmdb_title": "Dragon Ball Z: Goku y sus amigos regresan",
+      "era": "Especial",
+      "year": "2008",
+      "runtime": 35,
+      "rating": 6.5,
+      "poster": "https://image.tmdb.org/t/p/w500/cXHBTIUYFP5un0ySiMsSHU3alWD.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/hk9nHD5SuV3iGbYBubgxx9ZC9jf.jpg",
+      "synopsis": "Es dos años después de la derrota de Majin Buu, y la Tierra está disfrutando de un tiempo de paz. El Sr. Satan invita a todos los Z Fighters a un banquete celebrando la apertura de su hotel, pero mientras ellos están disfrutando, son interrumpidos por la llegada de Tarble, herman",
+      "genres": [
+        "Dragon Ball",
+        "Especial",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 22,
+      "tmdb_id": 120475,
+      "title": "Dragon Ball: Episodio de Bardock",
+      "tmdb_title": "Dragon Ball Z: Bardock El legendario Super Saiyajin",
+      "era": "Especial",
+      "year": "2011",
+      "runtime": 20,
+      "rating": 7.2,
+      "poster": "https://image.tmdb.org/t/p/w500/1xSFEVT24BgOwbZJqAV0EE8mr1g.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/pLctvg69kQGVfqSLqeL55sbWNRr.jpg",
+      "synopsis": "Un escenario de spin-off que tiene lugar después de los acontecimientos de la especial de televisión Dragon Ball Z: Bardock - El Padre de Goku, en el que Bardock sobrevive a la destrucción del Planeta Vegeta y se envía al pasado, combatiendo el ancestro de Frieza Enfriado y convi",
+      "genres": [
+        "Dragon Ball",
+        "Especial",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 23,
+      "tmdb_id": 126963,
+      "title": "Dragon Ball Z: La batalla de los dioses",
+      "tmdb_title": "Dragon Ball Z: La batalla de los dioses",
+      "era": "Dragon Ball Z",
+      "year": "2013",
+      "runtime": 85,
+      "rating": 6.9,
+      "poster": "https://image.tmdb.org/t/p/w500/oBkUyWvoMmtski8UplBj2GuO66V.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/felXFRjJXF40NPzK1IPib8ojF2X.jpg",
+      "synopsis": "La historia se sitúa varios años después de la batalla con Majin Buu. Bills, el Dios de la destrucción que mantenía el equilibrio del universo, se ha despertado de un largo sueño. Al escuchar rumores sobre un saiyajin que ha vencido a Freezer, Bills parte a la búsqueda de Goku.  ",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 24,
+      "tmdb_id": 303857,
+      "title": "Dragon Ball Z: La resurrección de Freezer",
+      "tmdb_title": "Dragon Ball Z: La Resurrección de Freezer",
+      "era": "Dragon Ball Z",
+      "year": "2015",
+      "runtime": 93,
+      "rating": 6.9,
+      "poster": "https://image.tmdb.org/t/p/w500/pPYQy7CJUdeGwo12U5HJpHbOmPX.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/usrUizny0dLNJTrrJSxsvu5V0z0.jpg",
+      "synopsis": "Después de que Bills, el Dios de la destrucción, decidiera no destruir la Tierra, se vive una gran época de paz. Hasta que Sorbet y Tagoma, antiguos miembros élite de la armada de Freezer, llegan a la Tierra con el objetivo de revivir a su líder por medio de las Bolas de Dragón. ",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Z",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 25,
+      "tmdb_id": 503314,
+      "title": "Dragon Ball Super: Broly",
+      "tmdb_title": "Dragon Ball Super: Broly",
+      "era": "Dragon Ball Super",
+      "year": "2018",
+      "runtime": 101,
+      "rating": 8.0,
+      "poster": "https://image.tmdb.org/t/p/w500/ylSduoEUU750sTT7De088flcymS.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/6OTRuxpwUUGbmCX3MKP25dOmo59.jpg",
+      "synopsis": "La Tierra se encuentra en paz luego de disputarse el Torneo del Poder. Al darse cuenta de que en el universo aún hay personas extremadamente fuertes, Goku pasa los días entrenando para alcanzar un nivel superior. Pero un día, Goku y Vegeta son confrontados por un misterioso Saiya",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Super",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "order": 26,
+      "tmdb_id": 610150,
+      "title": "Dragon Ball Super: Super Hero",
+      "tmdb_title": "Dragon Ball Super: Super Hero",
+      "era": "Dragon Ball Super",
+      "year": "2022",
+      "runtime": 100,
+      "rating": 7.9,
+      "poster": "https://image.tmdb.org/t/p/w500/dZH9gp0XQnjzYRYMGSwateGIXlB.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/uR0FopHrAjDlG5q6PZB07a1JOva.jpg",
+      "synopsis": "Son Goku destruyó en su momento a la Patrulla Roja. Ahora, ciertos individuos han decidido continuar con su legado y han creado a los androides definitivos: Gamma 1 y Gamma 2. Estos dos androides se autoproclaman \"superhéroes\" y deciden atacar a Piccolo y a Gohan. ¿Cuál es el obj",
+      "genres": [
+        "Dragon Ball",
+        "Dragon Ball Super",
+        "Anime"
+      ],
+      "language": "Español Latino",
+      "is_playable": false,
+      "local_id": "",
+      "availability_state": "pending_authorized_source"
+    }
+  ],
+  "stats": {
+    "series_tmdb_found": 7,
+    "series_playable": 0,
+    "movies_tmdb_found": 26,
+    "movies_playable": 3
+  }
+}

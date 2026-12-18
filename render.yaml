@@ -1,0 +1,16 @@
+# Plantilla opcional para desplegar el backend remoto de TizenStream TV v7.0 en Render.com
+# No publica claves privadas: define ADMIN_PASSWORD y TMDB_API_KEY en el dashboard de Render.
+services:
+  - type: web
+    name: tizenstream-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DEFAULT_TIMEZONE
+        value: America/Lima
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: TMDB_API_KEY
+        sync: false

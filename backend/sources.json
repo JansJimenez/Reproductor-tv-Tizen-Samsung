@@ -1,0 +1,22 @@
+{
+  "description": "Fuentes autorizadas, licenciadas y de dominio publico para TizenStream TV. Administrable desde http://<IP>:8000/admin sin recompilar el .wgt.",
+  "m3u_24_7": [
+    "https://raw.githubusercontent.com/BuddyChewChew/pluto-m3u/main/pluto_es.m3u"
+  ],
+  "authorized_m3u": [],
+  "authorized_epg": [
+    {
+      "id": "epg-tdt",
+      "name": "TDTChannels XMLTV",
+      "url": "https://www.tdtchannels.com/epg/TV.xml.gz",
+      "enabled": true
+    },
+    {
+      "id": "epg-share01",
+      "name": "EPGShare01 Internacional",
+      "url": "https://epgshare01.online/epgshare01/epg_ripper_ALL_SOURCES1.xml.gz",
+      "enabled": false
+    }
+  ],
+  "providers": []
+}

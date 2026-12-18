@@ -1,0 +1,2818 @@
+{
+  "ok": true,
+  "updated_at": 1797197192,
+  "language": "es-MX",
+  "peruvian_series": [
+    {
+      "tmdb_id": 32209,
+      "requested_title": "Al fondo hay sitio",
+      "aliases": [
+        "Al fondo hay sitio"
+      ],
+      "title": "Al Fondo Hay Sitio",
+      "original_title": "Al Fondo Hay Sitio",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2009",
+      "year_range": "2009-2026",
+      "rating": 7.8,
+      "seasons_count": 13,
+      "episodes_count": 2495,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 189,
+          "year": "2009"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 202,
+          "year": "2010"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 196,
+          "year": "2011"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 208,
+          "year": "2012"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 198,
+          "year": ""
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 204,
+          "year": ""
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 192,
+          "year": ""
+        },
+        {
+          "season": 8,
+          "name": "Temporada 8",
+          "episode_count": 193,
+          "year": ""
+        },
+        {
+          "season": 9,
+          "name": "Temporada 9",
+          "episode_count": 136,
+          "year": "2022"
+        },
+        {
+          "season": 10,
+          "name": "Temporada 10",
+          "episode_count": 244,
+          "year": "2023"
+        },
+        {
+          "season": 11,
+          "name": "Temporada 11",
+          "episode_count": 185,
+          "year": "2024"
+        },
+        {
+          "season": 12,
+          "name": "Temporada 12",
+          "episode_count": 180,
+          "year": "2025"
+        },
+        {
+          "season": 13,
+          "name": "Temporada 13",
+          "episode_count": 187,
+          "year": "2026"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/4BkYVoybIvM2U7zeg2JTT5M5dwF.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/9kGfwwA0N0KOen7oTBGSVoQsXLz.jpg",
+      "synopsis": "Una de las zonas residenciales más exclusivas de Lima se ve sacudida con la llegada de LOS GONZALES, una familia que viene de provincia a establecerse en una casa heredada a medio construir. Sus costumbres campechanas incomodarán a los vecinos, sobre todo a LOS MALDINI que no sab",
+      "genres": [
+        "Comedia",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 73340,
+      "requested_title": "De vuelta al barrio",
+      "aliases": [
+        "De vuelta al barrio"
+      ],
+      "title": "De Vuelta al Barrio",
+      "original_title": "De Vuelta al Barrio",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2017",
+      "year_range": "2017-2018",
+      "rating": 5.2,
+      "seasons_count": 4,
+      "episodes_count": 842,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 165,
+          "year": "2017"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 191,
+          "year": "2018"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 180,
+          "year": ""
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 306,
+          "year": ""
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/po1FbSe2OtVz1w6r4vU8a3Tf6z6.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/8xVkmtf9vVjVCQb7ndTYXNAuZfB.jpg",
+      "synopsis": "Cuenta la historia de Pichón (Paul Martin), un padre de familia que acaba de enviudarse, viendo la forma de sacar adelante a sus hijos, y de Malena (Mónica Sánchez), luego de que su padre Don Maximiliano falleciera, regresa al barrio de su infancia con sus cuatro hijos. Durante s",
+      "genres": [
+        "Comedia",
+        "Familia",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 218701,
+      "requested_title": "Así es la vida",
+      "aliases": [
+        "Así es la vida",
+        "Asi es la vida"
+      ],
+      "title": "Así es la vida",
+      "original_title": "Así es la vida",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2004",
+      "year_range": "2004-2011",
+      "rating": 10.0,
+      "seasons_count": 5,
+      "episodes_count": 1029,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 194,
+          "year": "2004"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 247,
+          "year": "2005"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 244,
+          "year": "2006"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 165,
+          "year": "2007"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 179,
+          "year": "2008"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/fZPOR2Sg7HVZ0vfLeVuJUJ05wv9.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/nkoMuDSGx9GwIPsizcRHTE6xPwC.jpg",
+      "synopsis": "",
+      "genres": [
+        "Comedia",
+        "Drama",
+        "Familia"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 212430,
+      "requested_title": "Mil oficios",
+      "aliases": [
+        "Mil oficios",
+        "1000 oficios",
+        "1000 Oficios"
+      ],
+      "title": "Mil oficios",
+      "original_title": "Mil oficios",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2001",
+      "year_range": "2001",
+      "rating": "",
+      "seasons_count": 4,
+      "episodes_count": 1,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 1,
+          "year": "2001"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 0,
+          "year": ""
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 0,
+          "year": ""
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 0,
+          "year": ""
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/ukKuy1MehNkb2wJfRQKi9qzkVLp.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/lClTATs2B0cvQuh8jTxFPbTq9pL.jpg",
+      "synopsis": "",
+      "genres": [
+        "Comedia",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 79868,
+      "requested_title": "Pataclaun",
+      "aliases": [
+        "Pataclaun",
+        "Pataclaún"
+      ],
+      "title": "Pataclaun",
+      "original_title": "Pataclaun",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "1997",
+      "year_range": "1997-1999",
+      "rating": 8.0,
+      "seasons_count": 2,
+      "episodes_count": 91,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 56,
+          "year": "1997"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 35,
+          "year": ""
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/adVWQ0tqhFRtStCRtOUDl5ErTDD.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/sg3b1VJ0IXe51kWpXb5uUa5TXtZ.jpg",
+      "synopsis": "Wendy Janet conoce un día a \"Machin\" Alberto, a pesar de ser polos opuestos (ella mojigata y el ultra machista) se enamoran y al poco tiempo se casan. Compran una pequeña casa ubicada en la cima de un pequeño cerro, sin saber que esta, ya se encontraba \"habitada\" por tres pintore",
+      "genres": [
+        "Comedia",
+        "Familia"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 6698,
+      "requested_title": "La gran sangre",
+      "aliases": [
+        "La gran sangre"
+      ],
+      "title": "La Gran Sangre",
+      "original_title": "La Gran Sangre",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2006",
+      "year_range": "2006-2007",
+      "rating": "",
+      "seasons_count": 4,
+      "episodes_count": 106,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 20,
+          "year": "2006"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 20,
+          "year": "2006"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 25,
+          "year": "2006"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 41,
+          "year": ""
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/t4q4W3y6OwXHo4ZPoXxvhLL9JgL.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/7Pzy1Yq2jjcfGLrfZ1tqE9zC0mV.jpg",
+      "synopsis": "Tres héroes urbanos, conocidos colectivamente como 'La Gran Sangre', protegen a los oprimidos en Perú.",
+      "genres": [
+        "Crimen",
+        "Action & Adventure"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 79043,
+      "requested_title": "Misterio",
+      "aliases": [
+        "Misterio"
+      ],
+      "title": "Misterio",
+      "original_title": "Misterio",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2005",
+      "year_range": "2005",
+      "rating": 9.0,
+      "seasons_count": 1,
+      "episodes_count": 40,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 40,
+          "year": "2005"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/ifQhh6zm2t1Yx3A1xXqJwklGN3x.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/fSWzsQNtq6fPDXdkgnGEaUSqzpP.jpg",
+      "synopsis": "Percy es un joven de clase media, buen hijo, con un trabajo estable y un gran amor al club de sus amores, Universitario de Deportes. Después de una pelea en un bar con unos hincha de Alianza Lima, Percy y su amigo Caradura conocen a otros hinchas de la \"U\" y quedan en encontrarse",
+      "genres": [
+        "Drama",
+        "Crimen"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 113832,
+      "requested_title": "Lobos de mar",
+      "aliases": [
+        "Lobos de mar"
+      ],
+      "title": "Lobos de mar",
+      "original_title": "Lobos de mar",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2006",
+      "year_range": "2006",
+      "rating": 7.0,
+      "seasons_count": 1,
+      "episodes_count": 40,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 40,
+          "year": "2006"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/25umLlxKfaCXWUNgJ9YRL4kuCxh.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/vz7u7rxMrdogFT8qLIKb5rL9fJS.jpg",
+      "synopsis": "",
+      "genres": [
+        "Drama",
+        "Soap"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 295160,
+      "requested_title": "Yo no me llamo Natacha",
+      "aliases": [
+        "Yo no me llamo Natacha"
+      ],
+      "title": "Yo No me LLamo Natacha",
+      "original_title": "Yo No me LLamo Natacha",
+      "origin_country": [
+        "ES",
+        "PE"
+      ],
+      "year": "2011",
+      "year_range": "2011",
+      "rating": "",
+      "seasons_count": 2,
+      "episodes_count": 58,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 27,
+          "year": "2011"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 31,
+          "year": ""
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/tMW7A5x1COYrcghm27tbRsYJJNY.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/f0PSBJrmp5I26NdMJWnxId1OJey.jpg",
+      "synopsis": "",
+      "genres": [
+        "Drama",
+        "Familia",
+        "Comedia"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 207880,
+      "requested_title": "Mi amor, el wachimán",
+      "aliases": [
+        "Mi amor, el wachimán",
+        "Mi amor el wachiman"
+      ],
+      "title": "Mi amor, el wachimán",
+      "original_title": "Mi amor, el wachimán",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2012",
+      "year_range": "2012-2014",
+      "rating": 1.5,
+      "seasons_count": 3,
+      "episodes_count": 135,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 30,
+          "year": "2012"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 75,
+          "year": "2013"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 30,
+          "year": "2014"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/etQxeKqFjgzzCZxdPW0JC5uuwbB.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/nlr72eXMu4238UBvGT1Nr10Aby9.jpg",
+      "synopsis": "",
+      "genres": [
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 107079,
+      "requested_title": "Ojitos hechiceros",
+      "aliases": [
+        "Ojitos hechiceros"
+      ],
+      "title": "Ojitos de Hechiceros",
+      "original_title": "Ojitos Hechiceros",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2018",
+      "year_range": "2018-2020",
+      "rating": 7.0,
+      "seasons_count": 2,
+      "episodes_count": 188,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 104,
+          "year": "2018"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 84,
+          "year": ""
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/5FDlYGYSpzQk9CDlb3ONFNJ0UIc.jpg",
+      "backdrop": "",
+      "synopsis": "Ojitos hechiceros es la historia de Nelson y su hija Estrella. Ellos viven en una casa muy humilde, en un cerro de la urbanización Monteverde y comparten su amor por la música. Flavia, madre de ESTRELLA y esposa de Nelson, los abandona por irse con el hermano de Nelson: Alipio. P",
+      "genres": [],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 152392,
+      "requested_title": "Señores papis",
+      "aliases": [
+        "Señores papis"
+      ],
+      "title": "Señores papis",
+      "original_title": "Señores papis",
+      "origin_country": [
+        "AR"
+      ],
+      "year": "2014",
+      "year_range": "2014",
+      "rating": 6.0,
+      "seasons_count": 1,
+      "episodes_count": 11,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 11,
+          "year": "2014"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/tBsQfw0tN2R11u0bbX5xrDgbeV6.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/dgaBUv22fqxwH77HkYG04vYzixV.jpg",
+      "synopsis": "",
+      "genres": [
+        "Comedia",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 135891,
+      "requested_title": "Luz de luna",
+      "aliases": [
+        "Luz de luna"
+      ],
+      "title": "Luz de luna",
+      "original_title": "Luz de luna",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2021",
+      "year_range": "2021-2023",
+      "rating": 8.0,
+      "seasons_count": 4,
+      "episodes_count": 420,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 129,
+          "year": "2021"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 125,
+          "year": "2022"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 120,
+          "year": "2023"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 46,
+          "year": ""
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/t6V5M3MKSnlkigNUQc9dlJitZRW.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/heOWWuy39QJomOH3DJzfCiVzBXv.jpg",
+      "synopsis": "Luz de Luna narra la historia de amor de Luna (Vanessa Silva) y León (André Silva), quienes romperán las barreras sociales para defender su amor.",
+      "genres": [],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 155275,
+      "requested_title": "Maricucha",
+      "aliases": [
+        "Maricucha"
+      ],
+      "title": "Maricucha",
+      "original_title": "Maricucha",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2022",
+      "year_range": "2022",
+      "rating": 4.7,
+      "seasons_count": 2,
+      "episodes_count": 202,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Season 1",
+          "episode_count": 93,
+          "year": "2022"
+        },
+        {
+          "season": 2,
+          "name": "Season 2",
+          "episode_count": 109,
+          "year": ""
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/igKmaQvUuTTqBtPzYlQzqaFzQZB.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/2i4EFsAlsHKXnY3o8JChtrtdqeW.jpg",
+      "synopsis": "La serie contará la historia de Maricucha, una muchacha rebelde y desenfadada, que llega a Lima de su Cajamarca natal. Ella entra a trabajar en la casa de una familia adinerada, los Corbacho Bello, cuyos miembros viven a expensas del patriarca de la familia, don Antonio\n\nMaricuch",
+      "genres": [
+        "Comedia",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 250688,
+      "requested_title": "Los otros Concha",
+      "aliases": [
+        "Los otros Concha"
+      ],
+      "title": "Los otros Concha",
+      "original_title": "Los otros Concha",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2024",
+      "year_range": "2024",
+      "rating": "",
+      "seasons_count": 1,
+      "episodes_count": 103,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Season 1",
+          "episode_count": 103,
+          "year": "2024"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/sKBrp8UleLFp7wcfGDrwVltOupq.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/dY8mSSAaGspq1KSE2KABcM1Ab8Y.jpg",
+      "synopsis": "Catalina creía tener la vida perfecta, el esposo perfecto y los hijos soñados, hasta que se entera de la existencia de los otros Concha, la otra familia de su esposo recientemente fallecido.",
+      "genres": [
+        "Soap",
+        "Comedia",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 238291,
+      "requested_title": "Papá en apuros",
+      "aliases": [
+        "Papá en apuros",
+        "Papa en apuros"
+      ],
+      "title": "Papá En Apuros",
+      "original_title": "Papá En Apuros",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2023",
+      "year_range": "2023-2024",
+      "rating": 6.5,
+      "seasons_count": 1,
+      "episodes_count": 137,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 137,
+          "year": "2023"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/3GA8raye5xFywN95fDceLQzs5Oz.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/exFz4KwNTt7vCxo6iC5wfHH75ik.jpg",
+      "synopsis": "Martín Seminario, un Capitán de Fragata de la Marina, viudo y padre de cuatro niños.",
+      "genres": [
+        "Comedia",
+        "Soap",
+        "Familia"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 255150,
+      "requested_title": "Pituca sin lucas",
+      "aliases": [
+        "Pituca sin lucas"
+      ],
+      "title": "Pituca Sin Lucas",
+      "original_title": "Pituca Sin Lucas",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2024",
+      "year_range": "2024",
+      "rating": 7.0,
+      "seasons_count": 1,
+      "episodes_count": 151,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 151,
+          "year": "2024"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/cjqJqODyUbul2GZL7ti2B5SVv7I.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/93R3gd0iNqnib1JKwbWXksDcMY.jpg",
+      "synopsis": "",
+      "genres": [
+        "Comedia",
+        "Drama",
+        "Familia"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 321622,
+      "requested_title": "Hermanos Coraje",
+      "aliases": [
+        "Hermanos Coraje"
+      ],
+      "title": "Hermanos Coraje",
+      "original_title": "Hermanos Coraje",
+      "origin_country": [
+        "MX",
+        "PE"
+      ],
+      "year": "1972",
+      "year_range": "1972",
+      "rating": "",
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/81E8aonCJpzXjt4wKV6VMxCureA.jpg",
+      "backdrop": "",
+      "synopsis": "La lucha por la libertad y la opresión es el eje de esta historia que cuenta la pasión y la saga de los tres Hermanos Coraje: Juan, Jerónimo y Lalo.",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 227627,
+      "requested_title": "El Gran Chef Famosos",
+      "aliases": [
+        "El Gran Chef Famosos"
+      ],
+      "title": "El Gran Chef Famosos",
+      "original_title": "El Gran Chef Famosos",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2023",
+      "year_range": "2023",
+      "rating": "",
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/zZVAoGu7xcldZHDrs3HuEMRE3uL.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/6aNic6M5A3yHChgE4jZ7iWjcNSV.jpg",
+      "synopsis": "El gran chef famosos (también citado como El gran chef: famosos o simplemente El gran chef) es un programa de televisión peruano de competición gastronómica entre celebridades del país, conducido por José Peláez, producido por Rayo en la Botella y emitido por Latina Televisión.",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 87916,
+      "requested_title": "María Emilia, Querida",
+      "aliases": [
+        "María Emilia, Querida"
+      ],
+      "title": "María Emilia, Querida",
+      "original_title": "María Emilia, Querida",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "1999",
+      "year_range": "1999",
+      "rating": 4.5,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "",
+      "backdrop": "",
+      "synopsis": "",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 201069,
+      "requested_title": "Soledad",
+      "aliases": [
+        "Soledad"
+      ],
+      "title": "Soledad",
+      "original_title": "Soledad",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2001",
+      "year_range": "2001",
+      "rating": 7.0,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/AmYFkW43UIklFAFhImnuIMlwlBw.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/jhqYw3ioa89s45B1lpnWecl6o1S.jpg",
+      "synopsis": "",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 21797,
+      "requested_title": "Locura de Amor",
+      "aliases": [
+        "Locura de Amor"
+      ],
+      "title": "Locura de Amor",
+      "original_title": "Locura de Amor",
+      "origin_country": [
+        "MX",
+        "PE"
+      ],
+      "year": "2000",
+      "year_range": "2000",
+      "rating": 6.6,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/c8ZJxWxyc6gBtyXlsNM1DlKWzBU.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/zst0aLPQJPeI4UEj6LwqlZwptRR.jpg",
+      "synopsis": "",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 44541,
+      "requested_title": "Milagros",
+      "aliases": [
+        "Milagros"
+      ],
+      "title": "Milagros",
+      "original_title": "Milagros",
+      "origin_country": [
+        "PE",
+        "US"
+      ],
+      "year": "2000",
+      "year_range": "2000",
+      "rating": 7.8,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/wR3OFK0unfd1k9IBYJS12fXui5.jpg",
+      "backdrop": "",
+      "synopsis": "Una serie que cuenta historias de vida y milagros de santos autóctonos de Ecuador.",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 316470,
+      "requested_title": "Valentina Valiente",
+      "aliases": [
+        "Valentina Valiente"
+      ],
+      "title": "Valentina Valiente",
+      "original_title": "Valentina Valiente",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2026",
+      "year_range": "2026",
+      "rating": 9.0,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/acpPFrmD92AmJeaXQ8i6ZNLS3VZ.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/70lPP92EoiKa8CS4499Y1RZDiDw.jpg",
+      "synopsis": "Valentina: ella hará cualquier cosa por su familia y su abuela. Un nuevo trabajo desata un romance inesperado, mientras navega por decisiones difíciles y celos. ¿Encontrará la felicidad?",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 79395,
+      "requested_title": "Luz María",
+      "aliases": [
+        "Luz María"
+      ],
+      "title": "Luz María",
+      "original_title": "Luz María",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "1998",
+      "year_range": "1998",
+      "rating": 9.3,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/qzmQRXc5vdPbmPWx0zpw6A7hb5n.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/eOvfpuXvXrPKXeisMbO46z5ikao.jpg",
+      "synopsis": "",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 120072,
+      "requested_title": "Dos hermanas",
+      "aliases": [
+        "Dos hermanas"
+      ],
+      "title": "Dos hermanas",
+      "original_title": "Dos hermanas",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2020",
+      "year_range": "2020",
+      "rating": 1.0,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/zi5hIwAmWIERzbm3GR7Kj7f69t7.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/c8MCCT6CMKNV1DJP8m2FXbzABjm.jpg",
+      "synopsis": "",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 39486,
+      "requested_title": "Pobre Diabla",
+      "aliases": [
+        "Pobre Diabla"
+      ],
+      "title": "Pobre Diabla",
+      "original_title": "Pobre Diabla",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2000",
+      "year_range": "2000",
+      "rating": 2.0,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/xyxx4wD6yukfAk7zpFpJ0bCBBRp.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/qy83DQ5w8p5xNoMfDiMkfuNLra9.jpg",
+      "synopsis": "",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 107380,
+      "requested_title": "Isabella, mujer enamorada",
+      "aliases": [
+        "Isabella, mujer enamorada"
+      ],
+      "title": "Isabella, mujer enamorada",
+      "original_title": "Isabella, mujer enamorada",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "1999",
+      "year_range": "1999",
+      "rating": 9.7,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/sBE8SPuabZmtiriieoOc4k5UsX.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/jrw020VoSsqu0hG50CBsf7Wjtlk.jpg",
+      "synopsis": "",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 117530,
+      "requested_title": "Princesas",
+      "aliases": [
+        "Princesas"
+      ],
+      "title": "Princesas",
+      "original_title": "Princesas",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2020",
+      "year_range": "2020",
+      "rating": 7.1,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/xUNQFgxHZnQ3Q6RE22KAY5z05c.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/elITehxdoAjxyHOw8aZF7sIcI6.jpg",
+      "synopsis": "",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 110482,
+      "requested_title": "Besos Robados",
+      "aliases": [
+        "Besos Robados"
+      ],
+      "title": "Besos Robados",
+      "original_title": "Besos Robados",
+      "origin_country": [
+        "PE",
+        "VE"
+      ],
+      "year": "2004",
+      "year_range": "2004",
+      "rating": 9.6,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "https://image.tmdb.org/t/p/w500/oWfKWuF49fzxi1tz0t6m2u4Z2cG.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/h3OXMY9k8K3kanTFmolTN5WbyS0.jpg",
+      "synopsis": "En el prestigioso instituto de arte Ars Viva, el nuevo maestro Alejandro se enfrenta a un salón de chicas rebeldes, lideradas por Paloma, quien se convierte en su mayor reto e interés amoroso secreto.",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 5596,
+      "requested_title": "Bésame Tonto",
+      "aliases": [
+        "Bésame Tonto"
+      ],
+      "title": "Bésame Tonto",
+      "original_title": "Bésame Tonto",
+      "origin_country": [
+        "PE"
+      ],
+      "year": "2003",
+      "year_range": "2003",
+      "rating": 7.0,
+      "seasons_count": 1,
+      "episodes_count": 0,
+      "seasons_summary": [],
+      "poster": "",
+      "backdrop": "",
+      "synopsis": "",
+      "genres": [
+        "Produccion Peruana"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    }
+  ],
+  "international_priority_series": [
+    {
+      "tmdb_id": 1402,
+      "requested_title": "The Walking Dead",
+      "aliases": [
+        "The Walking Dead"
+      ],
+      "title": "The Walking Dead",
+      "original_title": "The Walking Dead",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2010",
+      "year_range": "2010-2022",
+      "rating": 8.1,
+      "seasons_count": 11,
+      "episodes_count": 177,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 6,
+          "year": "2010"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 13,
+          "year": "2011"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 16,
+          "year": "2012"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 16,
+          "year": "2013"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 16,
+          "year": "2014"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 16,
+          "year": "2015"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 16,
+          "year": "2016"
+        },
+        {
+          "season": 8,
+          "name": "Temporada 8",
+          "episode_count": 16,
+          "year": "2017"
+        },
+        {
+          "season": 9,
+          "name": "Temporada 9",
+          "episode_count": 16,
+          "year": "2018"
+        },
+        {
+          "season": 10,
+          "name": "Temporada 10",
+          "episode_count": 22,
+          "year": "2019"
+        },
+        {
+          "season": 11,
+          "name": "Temporada 11",
+          "episode_count": 24,
+          "year": "2021"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/hUblG1KZCTRpHc3wqqoU0DW98Q3.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/rAOjnEFTuNysY7bot8zonhImGMh.jpg",
+      "synopsis": "El oficial Rick Grimes se despierta del coma para descubrir que el mundo está en ruinas y debe guiar a un grupo de sobrevivientes para permanecer con vida.",
+      "genres": [
+        "Action & Adventure",
+        "Drama",
+        "Sci-Fi & Fantasy"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 62286,
+      "requested_title": "Fear the Walking Dead",
+      "aliases": [
+        "Fear the Walking Dead"
+      ],
+      "title": "Fear the Walking Dead",
+      "original_title": "Fear the Walking Dead",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2015",
+      "year_range": "2015-2023",
+      "rating": 7.6,
+      "seasons_count": 8,
+      "episodes_count": 113,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 6,
+          "year": "2015"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 15,
+          "year": "2016"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 16,
+          "year": "2017"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 16,
+          "year": "2018"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 16,
+          "year": "2019"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 16,
+          "year": "2020"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 16,
+          "year": "2021"
+        },
+        {
+          "season": 8,
+          "name": "Temporada 8",
+          "episode_count": 12,
+          "year": "2023"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/rdaB95H0qnBd2Y3j8FOjUkxBuBk.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/92B6765nyQkIW8yLWt3pNcS6Cip.jpg",
+      "synopsis": "Spin-off / precuela de la serie \"The Walking Dead\", ambientado en la ciudad de Los Ángeles y centrado en una familia que debe sobrevivir a los comienzos del apocalipsis zombie. Muestra el origen del virus y cómo se expandió alrededor del mundo desde el punto de vista de una famil",
+      "genres": [
+        "Action & Adventure",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 211684,
+      "requested_title": "The Walking Dead: Daryl Dixon",
+      "aliases": [
+        "The Walking Dead: Daryl Dixon"
+      ],
+      "title": "The Walking Dead: Daryl Dixon",
+      "original_title": "The Walking Dead: Daryl Dixon",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2023",
+      "year_range": "2023-2025",
+      "rating": 8.0,
+      "seasons_count": 4,
+      "episodes_count": 20,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 6,
+          "year": "2023"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 6,
+          "year": "2024"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 7,
+          "year": "2025"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 1,
+          "year": "2027"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/1e6y2MiGL7KCTJfpqa3cNHLDpF3.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/hXRAKps7stKEcRZzub7YPHFTJkK.jpg",
+      "synopsis": "Serie spin-off de The Walking Dead que cuenta la historia de Daryl Dixon tras haber sobtevivido a los diferentes problemas causados a raíz del apocalipsisi zombie. Daryl desembarca en la zona de origen del virus que ha provocado la epidemia, en Francia, pero no sabe muy bien cómo",
+      "genres": [
+        "Sci-Fi & Fantasy",
+        "Action & Adventure",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 194583,
+      "requested_title": "The Walking Dead: Dead City",
+      "aliases": [
+        "The Walking Dead: Dead City"
+      ],
+      "title": "The Walking Dead: Dead City",
+      "original_title": "The Walking Dead: Dead City",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2023",
+      "year_range": "2023-2026",
+      "rating": 7.9,
+      "seasons_count": 3,
+      "episodes_count": 22,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 6,
+          "year": "2023"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 8,
+          "year": "2025"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 8,
+          "year": "2026"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/lCH3Il3vBpzvdII1yKOIJWc1kc4.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/vV5LKWmuysEe5wsuZJGbdiL5XJ2.jpg",
+      "synopsis": "\"Dead City\" amplía la narración de \"The Walking Dead\" en torno a dos personajes inolvidables que los fanáticos han llegado a amar, odiar y luego amar en Maggie y Negan. También explora un rincón de este universo ubicado en la isla de Manhattan, con un horizonte icónico que adquie",
+      "genres": [
+        "Action & Adventure",
+        "Drama",
+        "Sci-Fi & Fantasy"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 206586,
+      "requested_title": "The Walking Dead: The Ones Who Live",
+      "aliases": [
+        "The Walking Dead: The Ones Who Live"
+      ],
+      "title": "The Walking Dead: Sobrevivientes",
+      "original_title": "The Walking Dead: The Ones Who Live",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2024",
+      "year_range": "2024",
+      "rating": 8.0,
+      "seasons_count": 1,
+      "episodes_count": 6,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 6,
+          "year": "2024"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/ywbacot78IuNhGW4uVZPxxxVTkm.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/5PCKxpFcCTDFT3b1olJGPaAIM9e.jpg",
+      "synopsis": "La historia de amor de Rick Grimes y Michonne cambia gracias a un mundo cambiado. Separados por la distancia. Por un poder imparable. ¿Podrán encontrarse y descubrir quiénes eran en una situación diferente a cualquier otra que hayan conocido?",
+      "genres": [
+        "Sci-Fi & Fantasy",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 1396,
+      "requested_title": "Breaking Bad",
+      "aliases": [
+        "Breaking Bad"
+      ],
+      "title": "Breaking Bad",
+      "original_title": "Breaking Bad",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2008",
+      "year_range": "2008-2013",
+      "rating": 9.0,
+      "seasons_count": 5,
+      "episodes_count": 62,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 7,
+          "year": "2008"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 13,
+          "year": "2009"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 13,
+          "year": "2010"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 13,
+          "year": "2011"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 16,
+          "year": "2012"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+      "synopsis": "Un profesor de Química de secundaria con cáncer terminal se asocia a un exestudiante para asegurar el futuro de su familia al fabricar y vender metanfetamina.",
+      "genres": [
+        "Drama",
+        "Crimen"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 60059,
+      "requested_title": "Better Call Saul",
+      "aliases": [
+        "Better Call Saul"
+      ],
+      "title": "Better Call Saul",
+      "original_title": "Better Call Saul",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2015",
+      "year_range": "2015-2022",
+      "rating": 8.7,
+      "seasons_count": 6,
+      "episodes_count": 63,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 10,
+          "year": "2015"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 10,
+          "year": "2016"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 10,
+          "year": "2017"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 10,
+          "year": "2018"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 10,
+          "year": "2020"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 13,
+          "year": "2022"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/fC2HDm5t0kHl7mTm7jxMR31b7by.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/rfxryDIv8huejujg4JueDJx8zCz.jpg",
+      "synopsis": "La acción se ubica en el año 2002 en torno al abogado James Morgan \"Jimmy\" McGill, seis años antes de su aparición en Breaking Bad como Saul Goodman. A pesar de ser una precuela también se muestra brevemente cual fue el destino de Saul tras los hechos de la serie original.",
+      "genres": [
+        "Crimen",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 2288,
+      "requested_title": "Prison Break",
+      "aliases": [
+        "Prison Break"
+      ],
+      "title": "Prison Break",
+      "original_title": "Prison Break",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2005",
+      "year_range": "2005-2017",
+      "rating": 8.1,
+      "seasons_count": 5,
+      "episodes_count": 88,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 22,
+          "year": "2005"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 22,
+          "year": "2006"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 13,
+          "year": "2007"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 22,
+          "year": "2008"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 9,
+          "year": "2017"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/oqy7vnLWIFwoKBimCQfJHoVRYTS.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/n3Brk7roueE9HOwVmYlJx5j462g.jpg",
+      "synopsis": "Una conspiración política hace que un hombre inocente sea enviado a prisión y condenado a muerte. Su única esperanza es su hermano, que crea un complejo y detallado plan en el que logra enviado a la misma prisión para ejecutar una fuga desde adentro.",
+      "genres": [
+        "Action & Adventure",
+        "Crimen",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 1399,
+      "requested_title": "Game of Thrones",
+      "aliases": [
+        "Game of Thrones",
+        "Juego de tronos"
+      ],
+      "title": "Juego De Tronos",
+      "original_title": "Game of Thrones",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2011",
+      "year_range": "2011-2019",
+      "rating": 8.5,
+      "seasons_count": 8,
+      "episodes_count": 73,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 10,
+          "year": "2011"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 10,
+          "year": "2012"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 10,
+          "year": "2013"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 10,
+          "year": "2014"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 10,
+          "year": "2015"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 10,
+          "year": "2016"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 7,
+          "year": "2017"
+        },
+        {
+          "season": 8,
+          "name": "Temporada 8",
+          "episode_count": 6,
+          "year": "2019"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/6eEYfJtcJQ6e6J2lzkgzUDShR6V.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/zZqpAXxVSBtxV9qPBcscfXBcL2w.jpg",
+      "synopsis": "En un mundo fantástico y en un contexto medieval varias familias, relativas a la nobleza, se disputan el poder para dominar el territorio ficticio de Poniente (Westeros) y tomar el control de los Siete Reinos desde el Trono de Hierro, lugar donde el rey ejerce el poder.",
+      "genres": [
+        "Sci-Fi & Fantasy",
+        "Drama",
+        "Action & Adventure"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 94997,
+      "requested_title": "House of the Dragon",
+      "aliases": [
+        "House of the Dragon",
+        "La casa del dragón"
+      ],
+      "title": "La casa del dragón",
+      "original_title": "House of the Dragon",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2022",
+      "year_range": "2022-2026",
+      "rating": 8.4,
+      "seasons_count": 3,
+      "episodes_count": 26,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 10,
+          "year": "2022"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 8,
+          "year": "2024"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 8,
+          "year": "2026"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/szyVpg9K3LL5s8VFAGkXzlxgZUk.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/577eXC8wFQT0eUrJcgznSiFPRmk.jpg",
+      "synopsis": "Basada en el libro 'Fuego y Sangre' de George R.R. Martin. La serie se centra en la casa Targaryen, trescientos años antes de los eventos vistos en 'Juego de Tronos'.",
+      "genres": [
+        "Sci-Fi & Fantasy",
+        "Drama",
+        "Action & Adventure"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 66732,
+      "requested_title": "Stranger Things",
+      "aliases": [
+        "Stranger Things"
+      ],
+      "title": "Stranger Things",
+      "original_title": "Stranger Things",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2016",
+      "year_range": "2016-2025",
+      "rating": 8.5,
+      "seasons_count": 5,
+      "episodes_count": 42,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Stranger Things",
+          "episode_count": 8,
+          "year": "2016"
+        },
+        {
+          "season": 2,
+          "name": "Stranger Things 2",
+          "episode_count": 9,
+          "year": "2017"
+        },
+        {
+          "season": 3,
+          "name": "Stranger Things 3",
+          "episode_count": 8,
+          "year": "2019"
+        },
+        {
+          "season": 4,
+          "name": "Stranger Things 4",
+          "episode_count": 9,
+          "year": "2022"
+        },
+        {
+          "season": 5,
+          "name": "Stranger Things 5",
+          "episode_count": 8,
+          "year": "2025"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/AsPD90QEQsIAtSxfSjV3fN7XFpt.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/9P4IIMYY3HifqeruZq0ZZ9g7YUi.jpg",
+      "synopsis": "Después de la extraña desaparición de un niño, un pueblo se encuentra ante un misterio que revela experimentos secretos, fuerzas sobrenaturales y a una niña muy especial.",
+      "genres": [
+        "Action & Adventure",
+        "Misterio",
+        "Sci-Fi & Fantasy"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 100088,
+      "requested_title": "The Last of Us",
+      "aliases": [
+        "The Last of Us"
+      ],
+      "title": "The Last of Us",
+      "original_title": "The Last of Us",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2023",
+      "year_range": "2023-2025",
+      "rating": 8.4,
+      "seasons_count": 2,
+      "episodes_count": 16,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 9,
+          "year": "2023"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 7,
+          "year": "2025"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/tNQWO6cNzQYCyvw36mUcAQQyf5F.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/lY2DhbA7Hy44fAKddr06UrXWWaQ.jpg",
+      "synopsis": "Veinte años después de la destrucción de la civilización moderna, Joel, un aguerrido superviviente, es contratado para sacar a Ellie, una joven de 14 años, de una opresiva zona de cuarentena. Lo que empieza como un trabajo sencillo pronto se convierte en un viaje brutal y desgarr",
+      "genres": [
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 76479,
+      "requested_title": "The Boys",
+      "aliases": [
+        "The Boys"
+      ],
+      "title": "The Boys",
+      "original_title": "The Boys",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2019",
+      "year_range": "2019-2026",
+      "rating": 8.4,
+      "seasons_count": 5,
+      "episodes_count": 40,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 8,
+          "year": "2019"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 8,
+          "year": "2020"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 8,
+          "year": "2022"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 8,
+          "year": "2024"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 8,
+          "year": "2026"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/lTb6v3ZRanWLWoOpofXrBHNo9s1.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/bq28ajZaoMyzEIm6REelqyqtEDZ.jpg",
+      "synopsis": "La serie tiene lugar en un mundo en el que los superhéroes representan el lado oscuro de la celebridad y la fama. Un grupo de vigilantes que se hacen llamar \"The Boys\" decide hacer todo lo posible por frenar a los superhéroes que están perjudicando a la sociedad, independientemen",
+      "genres": [
+        "Sci-Fi & Fantasy",
+        "Action & Adventure"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 1622,
+      "requested_title": "Supernatural",
+      "aliases": [
+        "Supernatural",
+        "Sobrenatural"
+      ],
+      "title": "Supernatural",
+      "original_title": "Supernatural",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2005",
+      "year_range": "2005-2020",
+      "rating": 8.3,
+      "seasons_count": 15,
+      "episodes_count": 327,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 22,
+          "year": "2005"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 22,
+          "year": "2006"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 16,
+          "year": "2007"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 22,
+          "year": "2008"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 22,
+          "year": "2009"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 22,
+          "year": "2010"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 23,
+          "year": "2011"
+        },
+        {
+          "season": 8,
+          "name": "Temporada 8",
+          "episode_count": 23,
+          "year": "2012"
+        },
+        {
+          "season": 9,
+          "name": "Temporada 9",
+          "episode_count": 23,
+          "year": "2013"
+        },
+        {
+          "season": 10,
+          "name": "Temporada 10",
+          "episode_count": 23,
+          "year": "2014"
+        },
+        {
+          "season": 11,
+          "name": "Temporada 11",
+          "episode_count": 23,
+          "year": "2015"
+        },
+        {
+          "season": 12,
+          "name": "Temporada 12",
+          "episode_count": 23,
+          "year": "2016"
+        },
+        {
+          "season": 13,
+          "name": "Temporada 13",
+          "episode_count": 23,
+          "year": "2017"
+        },
+        {
+          "season": 14,
+          "name": "Temporada 14",
+          "episode_count": 20,
+          "year": "2018"
+        },
+        {
+          "season": 15,
+          "name": "Temporada 15",
+          "episode_count": 20,
+          "year": "2019"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/58Qaj36FZDz54H36LsUI8mGiW9y.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/lirPqYLTtd6XZqGn4cS1wiesTq0.jpg",
+      "synopsis": "Dos hermanos luchan contra fantasmas, demonios y todas las potestades del mal, después que el cielo y el infierno dejan un caos luego de una serie de eventos apocalípticos, donde monstruos, ángeles y demonios deambulan en el caótico territorio.",
+      "genres": [
+        "Drama",
+        "Misterio",
+        "Sci-Fi & Fantasy"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 4607,
+      "requested_title": "Lost",
+      "aliases": [
+        "Lost",
+        "Perdidos"
+      ],
+      "title": "Lost",
+      "original_title": "Lost",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2004",
+      "year_range": "2004-2010",
+      "rating": 8.0,
+      "seasons_count": 6,
+      "episodes_count": 118,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 24,
+          "year": "2004"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 24,
+          "year": "2005"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 23,
+          "year": "2006"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 13,
+          "year": "2008"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 17,
+          "year": "2009"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 17,
+          "year": "2010"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/47RazdqbtMmDxKHskObbHkc2D3o.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/yUOFocKDW7MCC5isx4FK8A68QFp.jpg",
+      "synopsis": "Cuando el vuelo 815 se estrella en una remota isla tropical, los pasajeros deben enfrentarse a peligros ocultos y misteriosas fuerzas malignas para sobrevivir.",
+      "genres": [
+        "Misterio",
+        "Action & Adventure",
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 44217,
+      "requested_title": "Vikings",
+      "aliases": [
+        "Vikings",
+        "Vikingos"
+      ],
+      "title": "Vikings",
+      "original_title": "Vikings",
+      "origin_country": [
+        "CA"
+      ],
+      "year": "2013",
+      "year_range": "2013-2020",
+      "rating": 8.1,
+      "seasons_count": 6,
+      "episodes_count": 89,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 9,
+          "year": "2013"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 10,
+          "year": "2014"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 10,
+          "year": "2015"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 20,
+          "year": "2016"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 20,
+          "year": "2017"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 20,
+          "year": "2019"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/m8iQ4ZObxGbSu0cs8xTOVTeZ9QX.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/13kblIK8DnxMurcRDkeyy2sGR7v.jpg",
+      "synopsis": "Narra el ascenso del legendario guerrero Ragnar Lothbrok. La trama sigue su evolución desde un humilde granjero escandinavo hasta convertirse en un poderoso rey vikingo tras desafiar a los líderes locales y explorar exitosamente tierras desconocidas hacia el oeste.",
+      "genres": [
+        "Action & Adventure",
+        "Drama",
+        "War & Politics"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 48866,
+      "requested_title": "The 100",
+      "aliases": [
+        "The 100",
+        "Los 100"
+      ],
+      "title": "Los 100",
+      "original_title": "The 100",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2014",
+      "year_range": "2014-2020",
+      "rating": 7.9,
+      "seasons_count": 7,
+      "episodes_count": 100,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 13,
+          "year": "2014"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 16,
+          "year": "2014"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 16,
+          "year": "2016"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 13,
+          "year": "2017"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 13,
+          "year": "2018"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 13,
+          "year": "2019"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 16,
+          "year": "2020"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/7zzHG46UG43IkfdEVKuCo2L84eM.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/8ZerYKvIaNUJZvAHXYTQu4qTwFw.jpg",
+      "synopsis": "'Los 100' es un drama post apocalíptico escrito por Jason Rothenberg (Body Politic), basado en los libros de Kass Morgan. La historia está centrada en lo que ocurre con la civilización casi cien años después de que una guerra nuclear la haya devastado",
+      "genres": [
+        "Sci-Fi & Fantasy",
+        "Action & Adventure",
+        "Drama",
+        "Crimen"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 1408,
+      "requested_title": "Dr. House",
+      "aliases": [
+        "House",
+        "Dr. House"
+      ],
+      "title": "Dr. House",
+      "original_title": "House",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2004",
+      "year_range": "2004-2012",
+      "rating": 8.6,
+      "seasons_count": 8,
+      "episodes_count": 176,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 22,
+          "year": "2004"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 24,
+          "year": "2005"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 24,
+          "year": "2006"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 16,
+          "year": "2007"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 24,
+          "year": "2008"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 21,
+          "year": "2009"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 23,
+          "year": "2010"
+        },
+        {
+          "season": 8,
+          "name": "Temporada 8",
+          "episode_count": 22,
+          "year": "2011"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/8yG2CZwRfZAkIGVLhy8aW1VXTJX.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/r0Q6eeN9L1ORL9QsV0Sg8ZV3vnv.jpg",
+      "synopsis": "El Dr. Gregory House, un genio médico misántropo, poco convencional y adicto a las drogas, lidera un equipo de diagnosticadores en el ficticio Hospital Universitario Princeton-Plainsboro en Nueva Jersey.",
+      "genres": [
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 1416,
+      "requested_title": "Grey's Anatomy",
+      "aliases": [
+        "Grey's Anatomy",
+        "Anatomía según Grey"
+      ],
+      "title": "Anatomía según Grey",
+      "original_title": "Grey's Anatomy",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2005",
+      "year_range": "2005-2026",
+      "rating": 8.2,
+      "seasons_count": 23,
+      "episodes_count": 467,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 9,
+          "year": "2005"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 27,
+          "year": "2005"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 24,
+          "year": "2006"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 16,
+          "year": "2007"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 24,
+          "year": "2008"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 22,
+          "year": "2009"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 22,
+          "year": "2010"
+        },
+        {
+          "season": 8,
+          "name": "Temporada 8",
+          "episode_count": 23,
+          "year": "2011"
+        },
+        {
+          "season": 9,
+          "name": "Temporada 9",
+          "episode_count": 24,
+          "year": "2012"
+        },
+        {
+          "season": 10,
+          "name": "Temporada 10",
+          "episode_count": 24,
+          "year": "2013"
+        },
+        {
+          "season": 11,
+          "name": "Temporada 11",
+          "episode_count": 24,
+          "year": "2014"
+        },
+        {
+          "season": 12,
+          "name": "Temporada 12",
+          "episode_count": 24,
+          "year": "2015"
+        },
+        {
+          "season": 13,
+          "name": "Temporada 13",
+          "episode_count": 24,
+          "year": "2016"
+        },
+        {
+          "season": 14,
+          "name": "Temporada 14",
+          "episode_count": 24,
+          "year": "2017"
+        },
+        {
+          "season": 15,
+          "name": "Temporada 15",
+          "episode_count": 25,
+          "year": "2018"
+        },
+        {
+          "season": 16,
+          "name": "Temporada 16",
+          "episode_count": 21,
+          "year": "2019"
+        },
+        {
+          "season": 17,
+          "name": "Temporada 17",
+          "episode_count": 17,
+          "year": "2020"
+        },
+        {
+          "season": 18,
+          "name": "Temporada 18",
+          "episode_count": 20,
+          "year": "2021"
+        },
+        {
+          "season": 19,
+          "name": "Temporada 19",
+          "episode_count": 20,
+          "year": "2022"
+        },
+        {
+          "season": 20,
+          "name": "Temporada 20",
+          "episode_count": 10,
+          "year": "2024"
+        },
+        {
+          "season": 21,
+          "name": "Temporada 21",
+          "episode_count": 18,
+          "year": "2024"
+        },
+        {
+          "season": 22,
+          "name": "Temporada 22",
+          "episode_count": 18,
+          "year": "2025"
+        },
+        {
+          "season": 23,
+          "name": "Temporada 23",
+          "episode_count": 7,
+          "year": "2026"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/zOHJKejyjmfu32PdMlXGZKyy3fq.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/A4NwkQXTXElE5iAsne5RpvS8R2Z.jpg",
+      "synopsis": "La vida de Meredith Grey no es nada fácil. Intenta tomar las riendas de su vida, aunque su trabajo sea de esos que te hacen la vida imposible. Meredith es una cirujana interna de primer año en el Hospital Grace de Seattle, el programa de prácticas más duro de la Facultad de Medic",
+      "genres": [
+        "Drama"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 1418,
+      "requested_title": "The Big Bang Theory",
+      "aliases": [
+        "The Big Bang Theory",
+        "La teoría del Big Bang"
+      ],
+      "title": "La Teoría del Big Bang",
+      "original_title": "The Big Bang Theory",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2007",
+      "year_range": "2007-2019",
+      "rating": 7.9,
+      "seasons_count": 12,
+      "episodes_count": 279,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 17,
+          "year": "2007"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 23,
+          "year": "2008"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 23,
+          "year": "2009"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 24,
+          "year": "2010"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 24,
+          "year": "2011"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 24,
+          "year": "2012"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 24,
+          "year": "2013"
+        },
+        {
+          "season": 8,
+          "name": "Temporada 8",
+          "episode_count": 24,
+          "year": "2014"
+        },
+        {
+          "season": 9,
+          "name": "Temporada 9",
+          "episode_count": 24,
+          "year": "2015"
+        },
+        {
+          "season": 10,
+          "name": "Temporada 10",
+          "episode_count": 24,
+          "year": "2016"
+        },
+        {
+          "season": 11,
+          "name": "Temporada 11",
+          "episode_count": 24,
+          "year": "2017"
+        },
+        {
+          "season": 12,
+          "name": "Temporada 12",
+          "episode_count": 24,
+          "year": "2018"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/AmLAe6Hm4AqVaLX1Lsc82YnM4C2.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/rwYvhVv0vwbulMwxOfEsuAr1JrT.jpg",
+      "synopsis": "Leonard y Sheldon son dos físicos que comparten trabajo y apartamento. La serie comienza con la mudanza de Penny, su nueva y atractiva vecina, y hace hincapié en la dificultad de los físicos para relacionarse con personas fuera de su entorno para dar lugar a situaciones cómicas.",
+      "genres": [
+        "Comedia"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 1668,
+      "requested_title": "Friends",
+      "aliases": [
+        "Friends"
+      ],
+      "title": "Friends",
+      "original_title": "Friends",
+      "origin_country": [
+        "US"
+      ],
+      "year": "1994",
+      "year_range": "1994-2004",
+      "rating": 8.4,
+      "seasons_count": 10,
+      "episodes_count": 228,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 24,
+          "year": "1994"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 24,
+          "year": "1995"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 25,
+          "year": "1996"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 23,
+          "year": "1997"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 23,
+          "year": "1998"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 23,
+          "year": "1999"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 23,
+          "year": "2000"
+        },
+        {
+          "season": 8,
+          "name": "Temporada 8",
+          "episode_count": 23,
+          "year": "2001"
+        },
+        {
+          "season": 9,
+          "name": "Temporada 9",
+          "episode_count": 23,
+          "year": "2002"
+        },
+        {
+          "season": 10,
+          "name": "Temporada 10",
+          "episode_count": 17,
+          "year": "2003"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/l0qVZIpXtIo7km9u5Yqh0nKPOr5.jpg",
+      "synopsis": "\"Friends\" narra las aventuras y desventuras de seis jóvenes de Nueva York. Rachel (Jennifer Aniston), Monica (Courteney Cox), Phoebe (Lisa Kudrow), Ross (David Schwimmer), Chandler (Matthew Perry) y Joey (Matt LeBlanc) forman una unida pandilla de amigos que viven en Manhattan y ",
+      "genres": [
+        "Comedia"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    },
+    {
+      "tmdb_id": 2004,
+      "requested_title": "Malcolm el de en medio",
+      "aliases": [
+        "Malcolm in the Middle",
+        "Malcolm el de en medio"
+      ],
+      "title": "Malcolm el de en Medio",
+      "original_title": "Malcolm in the Middle",
+      "origin_country": [
+        "US"
+      ],
+      "year": "2000",
+      "year_range": "2000-2006",
+      "rating": 8.5,
+      "seasons_count": 7,
+      "episodes_count": 151,
+      "seasons_summary": [
+        {
+          "season": 1,
+          "name": "Temporada 1",
+          "episode_count": 16,
+          "year": "2000"
+        },
+        {
+          "season": 2,
+          "name": "Temporada 2",
+          "episode_count": 25,
+          "year": "2000"
+        },
+        {
+          "season": 3,
+          "name": "Temporada 3",
+          "episode_count": 22,
+          "year": "2001"
+        },
+        {
+          "season": 4,
+          "name": "Temporada 4",
+          "episode_count": 22,
+          "year": "2002"
+        },
+        {
+          "season": 5,
+          "name": "Temporada 5",
+          "episode_count": 22,
+          "year": "2003"
+        },
+        {
+          "season": 6,
+          "name": "Temporada 6",
+          "episode_count": 22,
+          "year": "2004"
+        },
+        {
+          "season": 7,
+          "name": "Temporada 7",
+          "episode_count": 22,
+          "year": "2005"
+        }
+      ],
+      "poster": "https://image.tmdb.org/t/p/w500/nvqQ6K2JiqpSegSaWVkYt5wD610.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/si3OheCrSpEyK2JUtZOThsZPUR4.jpg",
+      "synopsis": "Sitcom familiar que aborda los divertidos problemas y situaciones de una familia americana de clase media en la que el hijo Malcolm (Frankie Muniz) parece ser el único sensato... o al menos el único que da señales de cordura. La familia está compuesta por sus neuróticos padres Ha",
+      "genres": [
+        "Comedia"
+      ],
+      "is_playable": false,
+      "local_series_id": "",
+      "availability_state": "pending_authorized_source"
+    }
+  ],
+  "stats": {
+    "peruvian_tmdb_found": 31,
+    "peruvian_playable": 0,
+    "peruvian_pending_source": 31,
+    "intl_tmdb_found": 22,
+    "intl_playable": 0,
+    "intl_pending_source": 22
+  }
+}

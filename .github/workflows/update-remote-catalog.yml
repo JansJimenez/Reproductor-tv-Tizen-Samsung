@@ -1,0 +1,47 @@
+name: Actualizar Catálogo Remoto OTA (24/7 Sin PC)
+
+on:
+  schedule:
+    # Se ejecuta automáticamente cada 6 horas en servidores gratuitos de GitHub (PC apagada)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar FFmpeg/FFprobe y dependencias
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          pip install -r backend/requirements.txt
+
+      - name: Sincronizar canales, VOD y TMDB (es-MX / PE)
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_LANGUAGE: es-MX
+          TMDB_REGION: PE
+          DEFAULT_TIMEZONE: America/Lima
+        run: |
+          python backend/sync_and_verify.py
+          python -c "import asyncio; from backend import content_curator, database as db, dragon_ball_collection, latino_dedup, tmdb_matcher; db.audit_and_clean_catalog(); latino_dedup.run_latino_filter_and_dedup(); content_curator.apply_v10_curation(); asyncio.run(tmdb_matcher.enrich_catalog_with_tmdb(max_items=40, language='es-MX')); asyncio.run(dragon_ball_collection.sync_dragon_ball_universe(language='es-MX'))"
+          python scripts/export_autonomous_catalog.py
+
+      - name: Publicar data/autonomous_catalog.json (sin claves API)
+        run: |
+          git config user.name "TizenStream OTA Bot"
+          git config user.email "ota-bot@users.noreply.github.com"
+          git add data/autonomous_catalog.json
+          git diff --cached --quiet || git commit -m "chore(ota): actualizar catalogo remoto verificado"
+          git push
