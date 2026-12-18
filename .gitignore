@@ -1,4 +1,8 @@
 .env
+.env.*
+*.pem
+*.key
+*.p12
 backend/admin_config.json
 backend/.admin_initial_password.txt
 backend/last_valid_catalog_snapshot.json

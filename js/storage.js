@@ -561,6 +561,65 @@
         return readJson(KEYS.REMOTE_SYNC_META, null);
     }
 
+    function removeProgress(itemId) {
+        if (!itemId) { return; }
+        var map = readJson(KEYS.PROGRESS, {});
+        if (map && map[itemId]) {
+            delete map[itemId];
+            writeJson(KEYS.PROGRESS, map);
+        }
+    }
+
+    function markAsWatched(item) {
+        if (!item || !item.id) { return; }
+        var map = readJson(KEYS.PROGRESS, {});
+        map[item.id] = {
+            id: item.id,
+            title: item.title || '',
+            type: item.type || 'movies',
+            poster: item.poster || item.logo || '',
+            currentMs: 1000,
+            durationMs: 1000,
+            percent: 100,
+            watched: true,
+            updatedAt: new Date().getTime()
+        };
+        writeJson(KEYS.PROGRESS, map);
+    }
+
+    function removeHistoryItem(itemId) {
+        if (!itemId) { return; }
+        var list = getHistoryList();
+        var next = [];
+        var i;
+        for (i = 0; i < list.length; i++) {
+            if (list[i] && list[i].id !== itemId) { next.push(list[i]); }
+        }
+        writeJson(KEYS.HISTORY, next);
+    }
+
+    function getStorageQuotaInfo() {
+        var totalChars = 0;
+        var keysCount = 0;
+        try {
+            var i;
+            for (i = 0; i < window.localStorage.length; i++) {
+                var k = window.localStorage.key(i);
+                var v = window.localStorage.getItem(k) || '';
+                totalChars += (k ? k.length : 0) + v.length;
+                keysCount++;
+            }
+        } catch (e) {}
+        var approxKb = Math.round((totalChars * 2) / 1024);
+        var maxKb = 5120; // 5 MB estimado en Chromium 47 / Tizen 3.0
+        return {
+            keysCount: keysCount,
+            usedKb: approxKb,
+            maxKb: maxKb,
+            percent: Math.min(100, Math.round((approxKb * 100) / maxKb))
+        };
+    }
+
     function exportUserBundle() {
         return JSON.stringify({
             version: CFG.APP_VERSION || '7.0.0',
@@ -602,10 +661,14 @@
         saveProgress: saveProgress,
         getProgressFor: getProgressFor,
         getContinueWatchingList: getContinueWatchingList,
+        removeProgress: removeProgress,
+        markAsWatched: markAsWatched,
         clearProgress: clearProgress,
         getHistoryList: getHistoryList,
         addToHistory: addToHistory,
+        removeHistoryItem: removeHistoryItem,
         clearHistory: clearHistory,
+        getStorageQuotaInfo: getStorageQuotaInfo,
         getRecentSearches: getRecentSearches,
         addRecentSearch: addRecentSearch,
         clearRecentSearches: clearRecentSearches,

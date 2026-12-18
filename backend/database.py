@@ -1946,15 +1946,23 @@ def audit_and_clean_catalog() -> Dict[str, Any]:
     return res
 
 
-def export_autonomous_catalog(max_channels: int = 240, max_movies: int = 80, max_series: int = 35, since: int = 0) -> Dict[str, Any]:
+def export_autonomous_catalog(max_channels: int = 2500, max_movies: int = 500, max_series: int = 300, since: int = 0) -> Dict[str, Any]:
     """
-    Exporta un catalogo compacto, exclusivamente Espanol Latino en TV en Vivo, 100% deduplicado
-    y SIN claves privadas para Modo Autonomo o actualizacion remota OTA (?since=).
+    Exporta un catalogo compacto, exclusivamente Espanol Latino/Espana, 100% deduplicado
+    (conservando espejos validos en mirrors[]) y SIN claves privadas para Modo Autonomo o OTA.
     """
+    import unicodedata as _ud
+
+    def _dedup_ch_key(name: str, cc: str) -> str:
+        s = _ud.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode("ascii").lower()
+        s = re.sub(r"\b(hd|fhd|uhd|4k|sd|tv|live|en vivo|latam|espanol|geo-blocked)\b", "", s)
+        s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+        return f"{s}|{(cc or 'INT').upper()}"
+
     with _DB_LOCK:
         conn = get_conn()
         try:
-            # Canales exclusivamente Espanol Latino (prioridad Peru #1 + Latam + categorias definitivas)
+            # Canales exclusivamente Espanol (prioridad Peru #1 + Latam + Espana)
             ch_rows = conn.execute(
                 """
                 SELECT c.id, c.display_name, c.logo_url, c.country_code, COALESCE(co.name, c.country_code) AS country_name,
@@ -1974,16 +1982,16 @@ def export_autonomous_catalog(max_channels: int = 240, max_movies: int = 80, max
                     s.score DESC
                 LIMIT ?
                 """,
-                (since, since, max_channels * 3),
+                (since, since, max_channels * 4),
             ).fetchall()
             channels_map: Dict[str, Dict[str, Any]] = {}
             for r in ch_rows:
-                cid = r["id"]
-                if cid not in channels_map:
+                dkey = _dedup_ch_key(r["display_name"], r["country_code"])
+                if dkey not in channels_map:
                     if len(channels_map) >= max_channels:
                         continue
-                    channels_map[cid] = {
-                        "id": cid,
+                    channels_map[dkey] = {
+                        "id": r["id"],
                         "title": r["display_name"],
                         "logo": r["logo_url"] or "",
                         "countryCode": r["country_code"] or "LATAM",
@@ -1996,10 +2004,10 @@ def export_autonomous_catalog(max_channels: int = 240, max_movies: int = 80, max
                         "stabilityScore": round(float(r["score"] or 80.0), 1),
                         "isLive": True,
                     }
-                elif r["url"] not in channels_map[cid]["mirrors"] and len(channels_map[cid]["mirrors"]) < 5:
-                    channels_map[cid]["mirrors"].append(r["url"])
+                elif r["url"] not in channels_map[dkey]["mirrors"] and len(channels_map[dkey]["mirrors"]) < 6:
+                    channels_map[dkey]["mirrors"].append(r["url"])
 
-            # Peliculas completas (feature_film) con stream verificado
+            # Peliculas completas (feature_film) autorizadas con stream activo compatible
             mv_rows = conn.execute(
                 """
                 SELECT m.id, m.tmdb_id, m.title, m.year, m.runtime_min, m.poster_url, m.backdrop_url,
@@ -2009,17 +2017,17 @@ def export_autonomous_catalog(max_channels: int = 240, max_movies: int = 80, max
                 JOIN streams s ON s.entity_type = 'movie' AND s.entity_id = m.id
                 WHERE m.enabled = 1 AND m.is_playable = 1
                   AND COALESCE(m.content_kind, 'feature_film') = 'feature_film'
-                  AND s.validation_state IN ('spec_compatible', 'media_validated', 'samsung_tested', 'http_verified')
+                  AND s.validation_state NOT IN ('incompatible', 'temporarily_down')
                   AND s.status = 'active'
                   AND (? = 0 OR m.updated_at >= ?)
                 ORDER BY
+                    CASE WHEN s.validation_state IN ('spec_compatible', 'media_validated', 'samsung_tested') THEN 0 ELSE 1 END ASC,
                     CASE WHEN m.lang_variant LIKE '%Latino%' THEN 0 WHEN m.lang_variant LIKE 'Espa%' THEN 1 ELSE 2 END ASC,
-                    CASE WHEN CAST(SUBSTR(COALESCE(m.year, '0'), 1, 4) AS INTEGER) >= 2015 THEN 0 ELSE 1 END ASC,
                     CAST(SUBSTR(COALESCE(m.year, '0'), 1, 4) AS INTEGER) DESC,
                     s.score DESC
                 LIMIT ?
                 """,
-                (since, since, max_movies * 2),
+                (since, since, max_movies * 3),
             ).fetchall()
             movies_map: Dict[str, Dict[str, Any]] = {}
             for r in mv_rows:
@@ -2046,9 +2054,13 @@ def export_autonomous_catalog(max_channels: int = 240, max_movies: int = 80, max
                         "license": r["license"] or "Dominio Publico",
                         "mirrors": [{"server": r["server_name"] or "Verificado", "lang": r["lang_variant"] or "Original", "format": r["format"] or "MP4", "url": r["url"]}],
                     }
+                else:
+                    existing_urls = [m["url"] for m in movies_map[mid]["mirrors"]]
+                    if r["url"] not in existing_urls and len(movies_map[mid]["mirrors"]) < 4:
+                        movies_map[mid]["mirrors"].append({"server": r["server_name"] or "Verificado", "lang": r["lang_variant"] or "Original", "format": r["format"] or "MP4", "url": r["url"]})
 
-            # Series reales (>= 2 episodios) con al menos 1 episodio verificado (separando Series y Anime para balancear Modo Autonomo)
-            half_ser = max(10, max_series // 2)
+            # Series y Anime autorizados con episodios activos compatibles
+            half_ser = max(100, max_series // 2)
             ser_rows_main = conn.execute(
                 """
                 SELECT DISTINCT se.id, se.tmdb_id, se.title, se.year, se.poster_url, se.backdrop_url,
@@ -2057,8 +2069,7 @@ def export_autonomous_catalog(max_channels: int = 240, max_movies: int = 80, max
                 JOIN episodes e ON e.series_id = se.id
                 JOIN streams s ON s.entity_type = 'episode' AND s.entity_id = e.id
                 WHERE se.enabled = 1 AND se.is_playable = 1 AND COALESCE(se.is_anime, 0) = 0
-                  AND COALESCE(se.content_kind, 'series') = 'series'
-                  AND s.validation_state IN ('spec_compatible', 'media_validated', 'samsung_tested', 'http_verified')
+                  AND s.validation_state NOT IN ('incompatible', 'temporarily_down')
                   AND s.status = 'active'
                   AND (? = 0 OR se.updated_at >= ?)
                 ORDER BY CASE WHEN se.lang_variant LIKE 'Espa%' THEN 0 ELSE 1 END ASC, se.updated_at DESC
@@ -2074,8 +2085,7 @@ def export_autonomous_catalog(max_channels: int = 240, max_movies: int = 80, max
                 JOIN episodes e ON e.series_id = se.id
                 JOIN streams s ON s.entity_type = 'episode' AND s.entity_id = e.id
                 WHERE se.enabled = 1 AND se.is_playable = 1 AND COALESCE(se.is_anime, 0) = 1
-                  AND COALESCE(se.content_kind, 'series') = 'series'
-                  AND s.validation_state IN ('spec_compatible', 'media_validated', 'samsung_tested', 'http_verified')
+                  AND s.validation_state NOT IN ('incompatible', 'temporarily_down')
                   AND s.status = 'active'
                   AND (? = 0 OR se.updated_at >= ?)
                 ORDER BY CASE WHEN se.lang_variant LIKE 'Espa%' THEN 0 ELSE 1 END ASC, se.updated_at DESC
@@ -2112,7 +2122,7 @@ def export_autonomous_catalog(max_channels: int = 240, max_movies: int = 80, max
                             "mirrors": [{"server": er["server_name"] or "Verificado", "lang": r["lang_variant"] or "Original", "format": er["format"] or "MP4", "url": er["url"]}],
                         }
                     )
-                if sum(len(v) for v in smap.values()) < 2:
+                if sum(len(v) for v in smap.values()) < 1:
                     continue
                 try:
                     genres = json.loads(r["genres_json"] or "[]")

@@ -18,6 +18,7 @@
     var Remote = window.TizenStream.Remote;
     var Player = window.TizenStream.Player;
     var UI = window.TizenStream.UI;
+    var Updater = window.TizenStream.UpdateManager;
 
     var state = {
         catalog: null,
@@ -66,6 +67,7 @@
         activeSeason: 1,
         settingsTab: 'public',
         resolverStatus: { state: 'idle', text: 'Sin verificar' },
+        diagInfo: {},
         currentDetailItem: null,
         searchQuery: '',
         searchResults: [],
@@ -1769,7 +1771,7 @@
             } else if (sec === 'favorites') {
                 UI.renderFavoritesView(getFavoriteItems(), state.favorites, state.visibleCount);
             } else if (sec === 'settings') {
-                UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus);
+                UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus, state.diagInfo);
             } else if (sec === 'details' && state.currentDetailItem) {
                 var prog = Store.getProgressFor(state.currentDetailItem.id);
                 UI.renderDetailsView(state.currentDetailItem, getRelatedItems(state.currentDetailItem), isFavorite(state.currentDetailItem.id), state.favorites, state.activeSeason, prog);
@@ -2067,6 +2069,20 @@
         var zone = el.getAttribute('data-zone');
         var action = el.getAttribute('data-action');
 
+        if (zone === 'update') {
+            if (Updater) {
+                if (action === 'update-accept') {
+                    Updater.applyUpdate(null, function () {
+                        if (state.currentSection === 'settings') {
+                            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus, state.diagInfo);
+                        }
+                    });
+                } else if (action === 'update-later') {
+                    Updater.postponeUpdate();
+                }
+            }
+            return;
+        }
         if (zone === 'player' || zone === 'tracks' || zone === 'quality' || zone === 'nextep') {
             Player.handleAction(action, el);
             return;
@@ -2335,8 +2351,81 @@
         // --- AJUSTES (Catalogo Publico, M3U, Xtream, Jellyfin, Resolver, Idioma/TMDB/EPG) ---
         if (action === 'settings-tab') {
             state.settingsTab = el.getAttribute('data-tab') || 'public';
-            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus);
+            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus, state.diagInfo);
             Remote.focus(document.querySelector('#view-container .source-tab.active'));
+            return;
+        }
+
+        if (action === 'run-diagnostics') {
+            var localBase = trimStr(state.settings.resolverUrl);
+            var remoteBase = trimStr(state.settings.remoteBackendUrl);
+            state.diagInfo.localStatus = localBase ? 'Probando...' : 'No configurado';
+            state.diagInfo.remoteStatus = remoteBase ? 'Probando...' : 'No configurado';
+            state.diagInfo.localLatencyMs = 0;
+            state.diagInfo.remoteLatencyMs = 0;
+            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'diagnostics', state.resolverStatus, state.diagInfo);
+
+            function probeDiag(baseUrl, keyPrefix) {
+                if (!baseUrl) { return; }
+                var t0 = new Date().getTime();
+                var xhr = new XMLHttpRequest();
+                xhr.open('GET', baseUrl.replace(/\/+$/, '') + '/api/v1/diagnostics', true);
+                xhr.timeout = 5000;
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState !== 4) { return; }
+                    var dt = new Date().getTime() - t0;
+                    state.diagInfo[keyPrefix + 'LatencyMs'] = dt;
+                    state.diagInfo[keyPrefix + 'Status'] = (xhr.status >= 200 && xhr.status < 300) ? 'En linea' : ('Desconectado (HTTP ' + (xhr.status || 0) + ')');
+                    if (state.currentSection === 'settings' && state.settingsTab === 'diagnostics') {
+                        UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'diagnostics', state.resolverStatus, state.diagInfo);
+                        Remote.focus(document.querySelector('#view-container [data-action="run-diagnostics"]') || document.querySelector('#view-container .focusable'));
+                    }
+                };
+                xhr.ontimeout = function () {
+                    state.diagInfo[keyPrefix + 'Status'] = 'Timeout (>5s)';
+                    if (state.currentSection === 'settings' && state.settingsTab === 'diagnostics') {
+                        UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'diagnostics', state.resolverStatus, state.diagInfo);
+                    }
+                };
+                xhr.onerror = function () {
+                    state.diagInfo[keyPrefix + 'Status'] = 'Sin conexion';
+                    if (state.currentSection === 'settings' && state.settingsTab === 'diagnostics') {
+                        UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'diagnostics', state.resolverStatus, state.diagInfo);
+                    }
+                };
+                try { xhr.send(null); } catch (e) {}
+            }
+            probeDiag(localBase, 'local');
+            probeDiag(remoteBase, 'remote');
+            UI.showToast('Prueba de conectividad ejecutada');
+            return;
+        }
+
+        if (action === 'export-diagnostics') {
+            var qMeta = (typeof Store.getStorageQuotaInfo === 'function') ? Store.getStorageQuotaInfo() : {};
+            var reportObj = {
+                app: CFG.APP_NAME,
+                version: CFG.APP_VERSION,
+                mode: state.settings.operationMode || 'auto',
+                device: getDeviceInfo(),
+                counts: {
+                    live: state.catalog ? state.catalog.live.length : 0,
+                    movies: state.catalog ? state.catalog.movies.length : 0,
+                    series: state.catalog ? state.catalog.series.length : 0,
+                    anime: state.catalog ? state.catalog.anime.length : 0
+                },
+                cache: qMeta,
+                connectivity: {
+                    localStatus: state.diagInfo.localStatus || 'Sin probar',
+                    localLatencyMs: state.diagInfo.localLatencyMs || 0,
+                    remoteStatus: state.diagInfo.remoteStatus || 'No configurado',
+                    remoteLatencyMs: state.diagInfo.remoteLatencyMs || 0
+                }
+            };
+            state.diagInfo.exportedReport = JSON.stringify(reportObj);
+            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'diagnostics', state.resolverStatus, state.diagInfo);
+            Remote.focus(document.querySelector('#view-container [data-action="export-diagnostics"]') || document.querySelector('#view-container .focusable'));
+            UI.showToast('Informe tecnico generado (sin secretos)');
             return;
         }
 
@@ -2553,6 +2642,22 @@
         if (action === 'sync-ota-now') {
             UI.showToast('Sincronizando catalogo remoto OTA...');
             runOtaRemoteSync(true);
+            return;
+        }
+
+        if (action === 'check-updates') {
+            if (Updater && typeof Updater.checkForUpdates === 'function') {
+                UI.showToast('Buscando actualizaciones disponibles...');
+                Updater.checkForUpdates({
+                    manual: true,
+                    onDone: function () {
+                        if (state.currentSection === 'settings' && !Updater.isModalOpen()) {
+                            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus, state.diagInfo);
+                            Remote.focus(document.querySelector('#view-container [data-action="check-updates"]') || document.querySelector('#view-container .focusable'));
+                        }
+                    }
+                });
+            }
             return;
         }
 
@@ -2806,6 +2911,10 @@
     }
 
     function handleBack() {
+        if (Updater && typeof Updater.isModalOpen === 'function' && Updater.isModalOpen()) {
+            Updater.postponeUpdate();
+            return;
+        }
         if (Player.isActive()) {
             Player.handleBack();
             return;
@@ -2899,6 +3008,9 @@
                 } else {
                     rerenderView(false);
                 }
+                if (Updater && typeof Updater.onPlaybackEnded === 'function') {
+                    Updater.onPlaybackEnded();
+                }
             },
             onToggleFavorite: toggleFavorite,
             isFavorite: isFavorite,
@@ -2956,6 +3068,86 @@
 
         if (state.settings.epgUrl) {
             loadConfiguredEPG(true);
+        }
+
+        if (Updater && typeof Updater.init === 'function') {
+            Updater.init({
+                manifestUrl: CFG.OTA_MANIFEST_URL || 'https://raw.githubusercontent.com/JansJimenez/Reproductor-tv-Tizen-Samsung/main/version.json',
+                isPlaying: function () { return Player.isActive(); },
+                onApplyCatalog: function (parsedData) {
+                    if (parsedData && (parsedData.channels || parsedData.movies || parsedData.series)) {
+                        var rawItems = [];
+                        var chs = parsedData.channels || [];
+                        var mvs = parsedData.movies || [];
+                        var i;
+                        for (i = 0; i < chs.length; i++) {
+                            if (chs[i] && chs[i].url) {
+                                rawItems.push({
+                                    id: chs[i].id,
+                                    title: chs[i].title,
+                                    url: chs[i].url,
+                                    mirrors: chs[i].mirrors || [chs[i].url],
+                                    logo: chs[i].logo || '',
+                                    poster: chs[i].logo || '',
+                                    countryCode: chs[i].countryCode || 'INT',
+                                    countryName: chs[i].countryName || 'Internacional',
+                                    liveCategory: chs[i].liveCategory || 'General',
+                                    group: chs[i].countryName || 'TV en Vivo',
+                                    type: 'live',
+                                    isLive: true
+                                });
+                            }
+                        }
+                        for (i = 0; i < mvs.length; i++) {
+                            if (mvs[i] && mvs[i].mirrors && mvs[i].mirrors.length) {
+                                rawItems.push({
+                                    id: mvs[i].id,
+                                    title: mvs[i].title,
+                                    year: mvs[i].year || '',
+                                    poster: mvs[i].poster || '',
+                                    backdrop: mvs[i].backdrop || mvs[i].poster || '',
+                                    description: mvs[i].description || '',
+                                    group: mvs[i].category || 'Cine',
+                                    language: mvs[i].language || 'Espanol Latino',
+                                    url: mvs[i].mirrors[0].url,
+                                    mirrors: [mvs[i].mirrors[0].url],
+                                    mirrorObjects: mvs[i].mirrors,
+                                    type: 'movies',
+                                    isLive: false
+                                });
+                            }
+                        }
+                        if (rawItems.length > 0) {
+                            indexCatalog(Parser.buildCatalog(applyParentalFilter(rawItems), 'Actualizacion OTA'));
+                            if (typeof Store.saveCatalogCache === 'function') {
+                                Store.saveCatalogCache(rawItems);
+                            }
+                            if (!Player.isActive() && state.currentSection !== 'details') {
+                                rerenderView(false);
+                            }
+                        }
+                    }
+                },
+                onModalOpen: function () {
+                    Remote.setScope('update');
+                    Remote.focus(document.getElementById('update-accept-btn'));
+                },
+                onModalClose: function () {
+                    Remote.setScope('app');
+                    Remote.focusFirstIn(document.getElementById('view-container'));
+                },
+                onStatusChange: function () {
+                    if (state.currentSection === 'settings' && !Updater.isModalOpen()) {
+                        UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus, state.diagInfo);
+                    }
+                },
+                onToast: UI.showToast
+            });
+        }
+
+        // Confirmar arranque saludable al Bootstrap Loader A/B (resetea watchdog anti-brick)
+        if (window.TizenStream.BootstrapLoader && typeof window.TizenStream.BootstrapLoader.confirmBootHealthy === 'function') {
+            window.TizenStream.BootstrapLoader.confirmBootHealthy();
         }
     }
 

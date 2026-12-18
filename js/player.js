@@ -25,6 +25,11 @@
         mirrorProxyUsed: false,
         mirrorDirectFallbackUsed: false,
         failoverTimer: null,
+        stallTimer: null,
+        lastProgressMs: -1,
+        stallTicks: 0,
+        retryLevel: 0,
+        playSessionId: 0,
         resolverXhr: null,
         resolverBaseUrl: CFG.DEFAULT_RESOLVER_URL || 'http://127.0.0.1:8000',
         playlist: [],
@@ -440,10 +445,11 @@
 
     function startFailoverTimer() {
         clearFailoverTimer();
-        var timeoutMs = CFG.FAILOVER_TIMEOUT_MS || 6000;
+        var timeoutMs = CFG.FAILOVER_TIMEOUT_MS || 30000;
+        var sessId = state.playSessionId;
         state.failoverTimer = setTimeout(function () {
-            if (state.active && !state.isPlaying) {
-                tryNextMirror('Tiempo de espera agotado (6s)');
+            if (state.active && !state.isPlaying && state.playSessionId === sessId) {
+                tryNextMirror('Tiempo de espera agotado (30s)');
             }
         }, timeoutMs);
     }
@@ -451,6 +457,13 @@
     function tryNextMirror(reason) {
         clearFailoverTimer();
         if (!state.active || !state.currentItem) { return; }
+
+        state.failoverAttempts = (state.failoverAttempts || 0) + 1;
+        var maxAttempts = Math.min(8, Math.max(4, (state.mirrors ? state.mirrors.length : 1) + 2));
+        if (state.failoverAttempts > maxAttempts) {
+            showError('Limite de reintentos alcanzado (' + (reason || 'sin respuesta del servidor') + '). Pulsa VOLVER para salir.');
+            return;
+        }
 
         var resolverBase = normalizeBaseUrl(state.resolverBaseUrl);
         var rawUrl = state.currentMirrorRawUrl;
@@ -1626,13 +1639,63 @@
         }
     }
 
+    function stopStallWatchdog() {
+        if (state.stallTimer) {
+            clearInterval(state.stallTimer);
+            state.stallTimer = null;
+        }
+        state.stallTicks = 0;
+        state.lastProgressMs = -1;
+    }
+
+    function startStallWatchdog(sessionId) {
+        stopStallWatchdog();
+        state.stallTimer = setInterval(function () {
+            if (!state.active || state.playSessionId !== sessionId || state.isPaused) {
+                return;
+            }
+            if (!hasClass(el('player-error'), 'hidden')) {
+                return;
+            }
+            var cur = state.currentTimeMs || 0;
+            if (state.isPlaying && cur > 0 && cur === state.lastProgressMs) {
+                state.stallTicks++;
+            } else {
+                state.lastProgressMs = cur;
+                state.stallTicks = 0;
+            }
+            // Nivel 1 -> Nivel 2 (12s sin avance): reintento incremental conservando posicion en VOD
+            if (state.stallTicks >= 5) {
+                state.stallTicks = 0;
+                if (state.retryLevel < 2 && state.currentItem) {
+                    state.retryLevel++;
+                    var delayMs = state.retryLevel * 1200;
+                    var resumeTarget = state.currentItem.isLive ? 0 : (state.currentTimeMs || state.resumeMs || 0);
+                    showLoader('Recuperando transmision (intento ' + state.retryLevel + '/2)...');
+                    setTimeout(function () {
+                        if (!state.active || state.playSessionId !== sessionId) { return; }
+                        state.resumeMs = resumeTarget;
+                        var retryUrl = state.mirrors[state.mirrorIndex] || state.currentMirrorRawUrl;
+                        if (retryUrl) { resolveAndPlayUrl(retryUrl, true); }
+                    }, delayMs);
+                } else {
+                    // Niveles 4-6: saltar al siguiente espejo o mostrar error controlado
+                    stopStallWatchdog();
+                    if (typeof tryNextMirrorOrFail === 'function') {
+                        tryNextMirrorOrFail('Estancamiento prolongado en la transmision.');
+                    }
+                }
+            }
+        }, 2500);
+    }
+
     function playItem(item, playlist, index, resumeMs, startMirrorIndex) {
         var hasDirect = !!(item && (item.url || (item.mirrors && item.mirrors.length > 0) || (item.mirrorObjects && item.mirrorObjects.length > 0)));
         var canResolveTmdb = !!(item && item.tmdbId && !item.isLive && !item.catalogOnly);
         if (!item) { return; }
         if (!hasDirect && !canResolveTmdb) {
             if (window.TizenStream.UI && typeof window.TizenStream.UI.showToast === 'function') {
-                window.TizenStream.UI.showToast('Solo informacion de catalogo (TMDB). Vincula una fuente autorizada en Ajustes o /admin.');
+                window.TizenStream.UI.showToast('Este contenido no tiene transmision disponible en este momento.');
             }
             return;
         }
@@ -1649,6 +1712,8 @@
             }
         }
 
+        state.playSessionId = (state.playSessionId || 0) + 1;
+        state.retryLevel = 0;
         state.active = true;
         state.engine = hasAVPlay() ? 'avplay' : 'html5';
         state.currentItem = item;
@@ -1660,6 +1725,7 @@
         state.lastSavedAt = 0;
         state.reconnectAttempted = false;
 
+        state.failoverAttempts = 0;
         var savedProg = (!item.isLive && window.TizenStream.Storage) ? window.TizenStream.Storage.getProgressFor(item.id) : null;
         state.resumeMs = typeof resumeMs === 'number' ? resumeMs : (savedProg ? savedProg.currentMs : 0);
 
@@ -1677,6 +1743,7 @@
         }
 
         updateOSDMeta();
+        startStallWatchdog(state.playSessionId);
 
         if (!hasDirect && canResolveTmdb) {
             resolveTmdbAndPlay(item);
@@ -1691,6 +1758,7 @@
         if (!state.active) { return; }
         abortResolverXhr();
         clearFailoverTimer();
+        stopStallWatchdog();
         persistProgress(true);
         state.playSessionId = (state.playSessionId || 0) + 1;
         state.active = false;
@@ -2060,9 +2128,13 @@
         try {
             if (document.hidden) {
                 persistProgress(true);
-                window.webapis.avplay.suspend();
+                if (typeof window.webapis.avplay.suspend === 'function') {
+                    window.webapis.avplay.suspend();
+                }
             } else {
-                window.webapis.avplay.restore();
+                if (typeof window.webapis.avplay.restore === 'function') {
+                    window.webapis.avplay.restore();
+                }
             }
         } catch (e) {}
     }, false);
@@ -2152,6 +2224,7 @@
         stop: stopAndClose,
         zapToNumber: zapToNumber,
         isActive: function () { return state.active; },
+        getFailoverTimeoutMs: function () { return CFG.FAILOVER_TIMEOUT_MS || 30000; },
         hasAVPlay: hasAVPlay,
         handleAction: handleAction,
         handleMediaKey: handleMediaKey,

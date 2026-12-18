@@ -1,0 +1,109 @@
+name: Release OTA TizenStream TV
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Version SemVer a publicar (ej. 10.2.0)"
+        required: true
+        default: "10.2.0"
+      min_compatible_version:
+        description: "Version base minima compatible (ej. 8.0.0)"
+        required: true
+        default: "8.0.0"
+      changelog:
+        description: "Resumen de cambios separados por |"
+        required: false
+        default: "Actualizacion OTA de catalogo verificado y estabilidad."
+      publish_draft_release:
+        description: "Crear borrador (draft) en GitHub Releases"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  validate-and-prepare-ota:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Auditar compatibilidad ES5 y CSS Chrome 47
+        run: |
+          python -c "
+          import os, re, sys
+          es6_re = re.compile(r'\b(const|let|async|await)\b|=>|\bfetch\s*\(|`')
+          css_re = re.compile(r'display\s*:\s*grid|var\s*\(--|\bgap\s*:')
+          errs = 0
+          for fn in sorted(os.listdir('js')):
+              if not fn.endswith('.js'): continue
+              txt = open(os.path.join('js', fn), encoding='utf-8').read()
+              # strip line comments for simple check
+              for idx, line in enumerate(txt.splitlines(), 1):
+                  s = line.strip()
+                  if s.startswith('//') or s.startswith('*') or s.startswith('/*'): continue
+                  if es6_re.search(line):
+                      print(f'ES6 ERROR {fn}:{idx}: {s[:100]}')
+                      errs += 1
+          css = open('css/styles.css', encoding='utf-8').read()
+          for idx, line in enumerate(css.splitlines(), 1):
+              if css_re.search(line):
+                  print(f'CSS ERROR styles.css:{idx}: {line.strip()[:100]}')
+                  errs += 1
+          sys.exit(1 if errs else 0)
+          "
+
+      - name: Ejecutar suite de pruebas backend
+        run: python backend/test_suite.py
+
+      - name: Construir bundle OTA A/B y firmar version.json con RSA-2048
+        env:
+          RELEASE_VERSION: ${{ github.event.inputs.release_version }}
+          MIN_COMPAT_VERSION: ${{ github.event.inputs.min_compatible_version }}
+          REPO_FULL: ${{ github.repository }}
+          OTA_RSA_PRIVATE_KEY_PEM: ${{ secrets.OTA_RSA_PRIVATE_KEY_PEM }}
+        run: |
+          if [ -z "$OTA_RSA_PRIVATE_KEY_PEM" ]; then
+            echo "ERROR: Configura el secreto OTA_RSA_PRIVATE_KEY_PEM en GitHub Secrets."
+            exit 1
+          fi
+          python scripts/build_ota_bundle.py \
+            --wgt-version "${RELEASE_VERSION}" \
+            --content-version "$(date -u +%Y.%m.%d).1" \
+            --min-wgt-version "${MIN_COMPAT_VERSION}" \
+            --repo "${REPO_FULL}"
+
+      - name: Subir artefactos OTA de verificacion
+        uses: actions/upload-artifact@v4
+        with:
+          name: tizenstream-ota-${{ github.event.inputs.release_version }}
+          path: |
+            version.json
+            ota/ota_bundle.json
+            data/autonomous_catalog.json
+
+      - name: Crear borrador (Draft) en GitHub Releases
+        if: ${{ github.event.inputs.publish_draft_release == 'true' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.event.inputs.release_version }}
+          name: TizenStream TV v${{ github.event.inputs.release_version }}
+          draft: true
+          generate_release_notes: true
+          files: |
+            version.json
+            ota/ota_bundle.json
+            data/autonomous_catalog.json

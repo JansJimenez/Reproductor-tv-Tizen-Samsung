@@ -74,8 +74,9 @@ def _load_dotenv_file() -> None:
 
 _load_dotenv_file()
 
-app = FastAPI(title="TizenStream OTT Backend", version="8.0.0")
+app = FastAPI(title="TizenStream OTT Backend", version="10.1.0")
 _SERVER_START_TIME = time.time()
+_ALLOW_LOCAL_MEDIA_SERVERS = os.environ.get("ALLOW_LOCAL_MEDIA_SERVERS", "0").strip() == "1"
 
 # Rotacion automatica de logs en backend/logs/tizenstream.log (2MB x 5 archivos)
 _LOGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
@@ -88,13 +89,44 @@ if not logger.handlers:
     _rfh.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(message)s"))
     logger.addHandler(_rfh)
 
+_CORS_ORIGINS_RAW = os.environ.get("CORS_ALLOWED_ORIGINS", "*").strip()
+_CORS_ORIGINS = ["*"] if _CORS_ORIGINS_RAW == "*" else [x.strip() for x in _CORS_ORIGINS_RAW.split(",") if x.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_CORS_ORIGINS,
     allow_credentials=False,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+async def _safe_upstream_get(
+    url: str,
+    headers: Optional[Dict[str, str]] = None,
+    timeout: float = 15.0,
+    allow_private_lan: bool = False,
+    max_redirects: int = 5,
+) -> httpx.Response:
+    """
+    Descarga HTTP(S) segura con validacion TLS estricta (verify=True) y comprobacion SSRF
+    en cada salto de redireccion (bloquea loopback, privadas y metadatos cloud).
+    """
+    current = (url or "").strip()
+    async with httpx.AsyncClient(follow_redirects=False, timeout=timeout, verify=True) as client:
+        for _ in range(max_redirects + 1):
+            ok_u, err_u = source_engine.validate_url(current, allow_private_lan=allow_private_lan)
+            if not ok_u:
+                raise HTTPException(status_code=400, detail=f"URL bloqueada por seguridad SSRF: {err_u}")
+            resp = await client.get(current, headers=headers or {})
+            if resp.status_code in (301, 302, 303, 307, 308):
+                loc = resp.headers.get("location")
+                if not loc:
+                    return resp
+                current = urljoin(current, loc.strip())
+                continue
+            return resp
+    raise HTTPException(status_code=502, detail="Demasiadas redirecciones en el servidor remoto")
 
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -1178,7 +1210,7 @@ async def admin_test_stream(request: Request, payload: Dict[str, Any] = Body(...
         return JSONResponse({"reachable": False, "error": err_u})
     headers = _build_upstream_headers(target, "")
     t0 = time.time()
-    async with httpx.AsyncClient(follow_redirects=True, timeout=8.0, verify=False) as client:
+    async with httpx.AsyncClient(follow_redirects=True, timeout=8.0, verify=True) as client:
         try:
             req = client.build_request("GET", target, headers=headers)
             resp = await client.send(req, stream=True)
@@ -1335,7 +1367,7 @@ async def fetch_epg_xmltv(url: str = Query(..., description="URL XMLTV (.xml o .
     if cached and cached[0] > now:
         return JSONResponse(cached[1])
 
-    async with httpx.AsyncClient(follow_redirects=True, timeout=25.0, verify=False) as client:
+    async with httpx.AsyncClient(follow_redirects=True, timeout=25.0, verify=True) as client:
         try:
             resp = await client.get(target, headers={"User-Agent": DEFAULT_USER_AGENT})
             resp.raise_for_status()
@@ -1637,7 +1669,7 @@ async def resolve_by_tmdb(
     print(f"[Resolve-TMDB] Resolviendo {media_type}/{clean_id} (S{season}E{episode}, {lang}) — {len(candidate_embeds)} candidatos", flush=True)
 
     # 3. Fase 1: Extractor rapido (httpx + P.A.C.K.E.R. + iframes)
-    async with httpx.AsyncClient(follow_redirects=True, timeout=6.0, verify=False) as client:
+    async with httpx.AsyncClient(follow_redirects=True, timeout=6.0, verify=True) as client:
         for idx, cand in enumerate(candidate_embeds):
             print(f"[Resolve-TMDB] [httpx {idx + 1}/{len(candidate_embeds)}] Probando {cand['server']}: {cand['url']}", flush=True)
             resolved = await _try_extract_stream_from_embed(client, cand["url"])
@@ -1720,7 +1752,7 @@ async def check_channels_health(payload: Dict[str, Any] = Body(...)) -> JSONResp
     alive: List[str] = []
     dead: List[str] = []
 
-    async with httpx.AsyncClient(follow_redirects=True, timeout=5.5, verify=False) as client:
+    async with httpx.AsyncClient(follow_redirects=True, timeout=5.5, verify=True) as client:
         async def probe_one(entry: Dict[str, Any]) -> None:
             key = str(entry.get("key") or "").strip()
             url = str(entry.get("url") or "").strip()
@@ -1785,7 +1817,7 @@ async def resolve_embed(
     final_referer = effective_referer
     resolver_used = "httpx"
 
-    async with httpx.AsyncClient(follow_redirects=True, timeout=8.0, verify=False) as client:
+    async with httpx.AsyncClient(follow_redirects=True, timeout=8.0, verify=True) as client:
         try:
             resp = await client.get(target, headers=headers)
             if resp.status_code < 400:
@@ -1850,7 +1882,7 @@ async def proxy_stream(
     referer: str = Query("", description="Referer a inyectar"),
 ) -> Response:
     target = url.strip()
-    ok_proxy_u, err_proxy_u = source_engine.validate_url(target, allow_private_lan=True)
+    ok_proxy_u, err_proxy_u = source_engine.validate_url(target, allow_private_lan=_ALLOW_LOCAL_MEDIA_SERVERS)
     if not ok_proxy_u:
         raise HTTPException(status_code=400, detail=f"URL bloqueada por seguridad: {err_proxy_u}")
 
@@ -1864,52 +1896,67 @@ async def proxy_stream(
     is_probably_mpd = ".mpd" in low_target
 
     if is_probably_mpd:
-        async with httpx.AsyncClient(follow_redirects=True, timeout=15.0, verify=False) as client:
-            try:
-                resp = await client.get(target, headers=headers)
-                resp.raise_for_status()
-            except Exception as exc:
-                raise HTTPException(status_code=502, detail=f"Error descargando manifiesto MPEG-DASH: {exc}")
+        try:
+            resp = await _safe_upstream_get(target, headers=headers, timeout=15.0, allow_private_lan=_ALLOW_LOCAL_MEDIA_SERVERS)
+            resp.raise_for_status()
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Error descargando manifiesto MPEG-DASH: {exc}")
 
-            final_mpd_url = str(resp.url)
-            base_dir = final_mpd_url.rsplit("/", 1)[0] + "/"
-            mpd_text = resp.text
-            # Inyectar BaseURL absoluta si el manifiesto DASH no define una para que segmentos resuelvan correctamente
-            if "<BaseURL" not in mpd_text and "<MPD" in mpd_text:
-                mpd_text = re.sub(r"(<MPD[^>]*>)", rf"\1\n  <BaseURL>{base_dir}</BaseURL>", mpd_text, count=1)
-            return Response(
-                content=mpd_text,
-                status_code=200,
-                media_type="application/dash+xml",
-                headers={"Cache-Control": "no-cache"},
-            )
+        final_mpd_url = str(resp.url)
+        base_dir = final_mpd_url.rsplit("/", 1)[0] + "/"
+        mpd_text = resp.text
+        if "<BaseURL" not in mpd_text and "<MPD" in mpd_text:
+            mpd_text = re.sub(r"(<MPD[^>]*>)", rf"\1\n  <BaseURL>{base_dir}</BaseURL>", mpd_text, count=1)
+        return Response(
+            content=mpd_text,
+            status_code=200,
+            media_type="application/dash+xml",
+            headers={"Cache-Control": "no-cache"},
+        )
 
     if is_probably_m3u8:
-        async with httpx.AsyncClient(follow_redirects=True, timeout=15.0, verify=False) as client:
-            try:
-                resp = await client.get(target, headers=headers)
-                resp.raise_for_status()
-            except Exception as exc:
-                raise HTTPException(status_code=502, detail=f"Error descargando manifiesto HLS: {exc}")
+        try:
+            resp = await _safe_upstream_get(target, headers=headers, timeout=15.0, allow_private_lan=_ALLOW_LOCAL_MEDIA_SERVERS)
+            resp.raise_for_status()
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Error descargando manifiesto HLS: {exc}")
 
-            content_type = resp.headers.get("content-type", "application/vnd.apple.mpegurl")
-            text = resp.text
-            if "#EXTM3U" in text or "mpegurl" in content_type.lower():
-                rewritten = rewrite_m3u8_playlist(text, str(resp.url), effective_referer, proxy_origin)
-                return Response(
-                    content=rewritten,
-                    status_code=200,
-                    media_type="application/vnd.apple.mpegurl",
-                    headers={"Cache-Control": "no-cache"},
-                )
-            return Response(content=resp.content, status_code=resp.status_code, media_type=content_type)
+        content_type = resp.headers.get("content-type", "application/vnd.apple.mpegurl")
+        text = resp.text
+        if "#EXTM3U" in text or "mpegurl" in content_type.lower():
+            rewritten = rewrite_m3u8_playlist(text, str(resp.url), effective_referer, proxy_origin)
+            return Response(
+                content=rewritten,
+                status_code=200,
+                media_type="application/vnd.apple.mpegurl",
+                headers={"Cache-Control": "no-cache"},
+            )
+        return Response(content=resp.content, status_code=resp.status_code, media_type=content_type)
 
-    # Streaming directo para segmentos .ts, .m4s, .mp4 y llaves de cifrado
-    # Tambien detecta manifiestos .m3u8 servidos sin extension o tras redireccion
-    client = httpx.AsyncClient(follow_redirects=True, timeout=18.0, verify=False)
+    # Streaming directo para segmentos .ts, .m4s, .mp4 con validacion TLS estricta y verificacion de redireccion SSRF
+    client = httpx.AsyncClient(follow_redirects=False, timeout=18.0, verify=True)
     try:
-        upstream_req = client.build_request("GET", target, headers=headers)
-        upstream_resp = await client.send(upstream_req, stream=True)
+        current_stream_url = target
+        upstream_resp = None
+        for _ in range(6):
+            ok_hop, err_hop = source_engine.validate_url(current_stream_url, allow_private_lan=_ALLOW_LOCAL_MEDIA_SERVERS)
+            if not ok_hop:
+                await client.aclose()
+                raise HTTPException(status_code=400, detail=f"Redireccion bloqueada por seguridad SSRF: {err_hop}")
+            upstream_req = client.build_request("GET", current_stream_url, headers=headers)
+            upstream_resp = await client.send(upstream_req, stream=True)
+            if upstream_resp.status_code in (301, 302, 303, 307, 308) and upstream_resp.headers.get("location"):
+                next_loc = urljoin(current_stream_url, upstream_resp.headers["location"].strip())
+                await upstream_resp.aclose()
+                current_stream_url = next_loc
+                continue
+            break
+    except HTTPException:
+        raise
     except Exception as exc:
         await client.aclose()
         raise HTTPException(status_code=502, detail=f"Error proxificando stream: {exc}")
@@ -1955,4 +2002,449 @@ async def proxy_stream(
         status_code=upstream_resp.status_code,
         media_type=ctype,
         headers=out_headers,
+    )
+
+
+# ==============================================================================
+# API REST VERSIONADA (/api/v1/*) — CATALOGO, BUSQUEDA, PLAY POR ID Y DIAGNOSTICO
+# ==============================================================================
+
+def _compute_etag(payload_obj: Any) -> str:
+    raw = json.dumps(payload_obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return '"' + hashlib.sha256(raw).hexdigest()[:20] + '"'
+
+
+def _json_with_etag(request: Request, payload_obj: Dict[str, Any], max_age: int = 60) -> Response:
+    etag = _compute_etag(payload_obj)
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag, "Cache-Control": f"public, max-age={max_age}"})
+    return JSONResponse(
+        content=payload_obj,
+        headers={"ETag": etag, "Cache-Control": f"public, max-age={max_age}"},
+    )
+
+
+def _norm_search_text(text: str) -> str:
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(text or ""))
+    s = "".join(ch for ch in s if not unicodedata.combining(ch))
+    return re.sub(r"\s+", " ", s.lower()).strip()
+
+
+def _sqlite_has_fts5(conn: Any) -> bool:
+    try:
+        opts = [r[0] for r in conn.execute("PRAGMA compile_options").fetchall()]
+        return any("FTS5" in str(o).upper() for o in opts)
+    except Exception:
+        return False
+
+
+@app.get("/api/v1/movies")
+async def v1_list_movies(
+    request: Request,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(30, ge=1, le=100),
+    genre: str = Query(""),
+    year: str = Query(""),
+    lang: str = Query(""),
+    sort: str = Query("recent"),
+) -> Response:
+    conn = db.get_conn()
+    try:
+        rows = conn.execute(
+            """
+            SELECT m.id, m.tmdb_id, m.title, m.year, m.runtime_min, m.poster_url, m.backdrop_url,
+                   m.synopsis, m.rating, m.genres_json, m.lang_variant, m.license, m.updated_at,
+                   COUNT(s.id) AS sources_count
+            FROM movies m
+            JOIN streams s ON s.entity_type = 'movie' AND s.entity_id = m.id AND s.status = 'active'
+            WHERE m.enabled = 1 AND m.is_playable = 1 AND COALESCE(m.content_kind, 'feature_film') = 'feature_film'
+            GROUP BY m.id
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+
+    g_norm = _norm_search_text(genre)
+    l_norm = _norm_search_text(lang)
+    items = []
+    for r in rows:
+        try:
+            genres = json.loads(r["genres_json"] or "[]")
+        except Exception:
+            genres = []
+        if g_norm and g_norm not in _norm_search_text(" ".join(genres)):
+            continue
+        if year and not str(r["year"] or "").startswith(str(year).strip()):
+            continue
+        if l_norm and l_norm not in _norm_search_text(r["lang_variant"] or ""):
+            continue
+        items.append(
+            {
+                "id": r["id"],
+                "tmdb_id": r["tmdb_id"],
+                "type": "movie",
+                "title": r["title"],
+                "year": r["year"] or "",
+                "runtime_min": int(r["runtime_min"] or 0),
+                "poster": r["poster_url"] or "",
+                "backdrop": r["backdrop_url"] or "",
+                "synopsis": r["synopsis"] or "",
+                "rating": r["rating"] or "",
+                "genres": genres,
+                "language": r["lang_variant"] or "Español",
+                "license": r["license"] or "Autorizado",
+                "sources_count": int(r["sources_count"] or 0),
+                "availability_state": "playable",
+            }
+        )
+
+    if sort == "rating":
+        items.sort(key=lambda x: float(x["rating"] or 0), reverse=True)
+    elif sort == "title":
+        items.sort(key=lambda x: _norm_search_text(x["title"]))
+    else:
+        items.sort(key=lambda x: (str(x["year"] or ""), float(x["rating"] or 0)), reverse=True)
+
+    total = len(items)
+    start = (page - 1) * page_size
+    return _json_with_etag(
+        request,
+        {
+            "ok": True,
+            "version": "v1",
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "total_pages": max(1, (total + page_size - 1) // page_size),
+            "items": items[start : start + page_size],
+        },
+        max_age=90,
+    )
+
+
+@app.get("/api/v1/series")
+async def v1_list_series(
+    request: Request,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(30, ge=1, le=100),
+    genre: str = Query(""),
+    year: str = Query(""),
+    lang: str = Query(""),
+    anime_only: bool = Query(False),
+) -> Response:
+    conn = db.get_conn()
+    try:
+        rows = conn.execute(
+            """
+            SELECT se.id, se.tmdb_id, se.title, se.year, se.poster_url, se.backdrop_url,
+                   se.synopsis, se.genres_json, se.lang_variant, se.license, se.is_anime,
+                   COUNT(DISTINCT e.id) AS episodes_count,
+                   COUNT(DISTINCT e.season_number) AS seasons_count
+            FROM series se
+            JOIN episodes e ON e.series_id = se.id
+            JOIN streams s ON s.entity_type = 'episode' AND s.entity_id = e.id AND s.status = 'active'
+            WHERE se.enabled = 1 AND se.is_playable = 1
+            GROUP BY se.id
+            HAVING episodes_count >= 1
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+
+    g_norm = _norm_search_text(genre)
+    l_norm = _norm_search_text(lang)
+    items = []
+    for r in rows:
+        if anime_only and not r["is_anime"]:
+            continue
+        try:
+            genres = json.loads(r["genres_json"] or "[]")
+        except Exception:
+            genres = []
+        if g_norm and g_norm not in _norm_search_text(" ".join(genres)):
+            continue
+        if year and not str(r["year"] or "").startswith(str(year).strip()):
+            continue
+        if l_norm and l_norm not in _norm_search_text(r["lang_variant"] or ""):
+            continue
+        items.append(
+            {
+                "id": r["id"],
+                "tmdb_id": r["tmdb_id"],
+                "type": "anime" if r["is_anime"] else "series",
+                "title": r["title"],
+                "year": r["year"] or "",
+                "poster": r["poster_url"] or "",
+                "backdrop": r["backdrop_url"] or "",
+                "synopsis": r["synopsis"] or "",
+                "genres": genres,
+                "language": r["lang_variant"] or "Español",
+                "license": r["license"] or "Autorizado",
+                "seasons_count": int(r["seasons_count"] or 1),
+                "episodes_count": int(r["episodes_count"] or 0),
+                "availability_state": "playable",
+            }
+        )
+
+    total = len(items)
+    start = (page - 1) * page_size
+    return _json_with_etag(
+        request,
+        {
+            "ok": True,
+            "version": "v1",
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "total_pages": max(1, (total + page_size - 1) // page_size),
+            "items": items[start : start + page_size],
+        },
+        max_age=90,
+    )
+
+
+@app.get("/api/v1/series/{series_id}/seasons")
+async def v1_series_seasons(series_id: str) -> JSONResponse:
+    conn = db.get_conn()
+    try:
+        rows = conn.execute(
+            """
+            SELECT e.season_number, COUNT(DISTINCT e.id) AS episodes_count
+            FROM episodes e
+            JOIN streams s ON s.entity_type = 'episode' AND s.entity_id = e.id AND s.status = 'active'
+            WHERE e.series_id = ?
+            GROUP BY e.season_number
+            ORDER BY e.season_number ASC
+            """,
+            (series_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+    return JSONResponse(
+        {
+            "ok": True,
+            "series_id": series_id,
+            "seasons": [{"season_number": int(r["season_number"]), "episodes_count": int(r["episodes_count"])} for r in rows],
+        }
+    )
+
+
+@app.get("/api/v1/series/{series_id}/episodes")
+async def v1_series_episodes(series_id: str, season: Optional[int] = Query(None)) -> JSONResponse:
+    conn = db.get_conn()
+    try:
+        if season is not None:
+            rows = conn.execute(
+                """
+                SELECT e.id, e.season_number, e.episode_number, e.title,
+                       s.url, s.format, s.server_name, s.validation_state
+                FROM episodes e
+                JOIN streams s ON s.entity_type = 'episode' AND s.entity_id = e.id AND s.status = 'active'
+                WHERE e.series_id = ? AND e.season_number = ?
+                ORDER BY e.episode_number ASC
+                """,
+                (series_id, season),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT e.id, e.season_number, e.episode_number, e.title,
+                       s.url, s.format, s.server_name, s.validation_state
+                FROM episodes e
+                JOIN streams s ON s.entity_type = 'episode' AND s.entity_id = e.id AND s.status = 'active'
+                WHERE e.series_id = ?
+                ORDER BY e.season_number ASC, e.episode_number ASC
+                """,
+                (series_id,),
+            ).fetchall()
+    finally:
+        conn.close()
+
+    ep_map: Dict[str, Dict[str, Any]] = {}
+    for r in rows:
+        eid = r["id"]
+        if eid not in ep_map:
+            ep_map[eid] = {
+                "id": eid,
+                "series_id": series_id,
+                "season_number": int(r["season_number"]),
+                "episode_number": int(r["episode_number"]),
+                "title": r["title"],
+                "sources": [],
+            }
+        ep_map[eid]["sources"].append(
+            {
+                "url": r["url"],
+                "format": r["format"] or "MP4",
+                "server": r["server_name"] or "Autorizado",
+                "validation_state": r["validation_state"] or "active",
+            }
+        )
+    return JSONResponse({"ok": True, "series_id": series_id, "episodes": list(ep_map.values())})
+
+
+@app.get("/api/v1/content/{content_id}")
+async def v1_content_detail(content_id: str) -> JSONResponse:
+    conn = db.get_conn()
+    try:
+        mv = conn.execute("SELECT * FROM movies WHERE id = ? AND enabled = 1", (content_id,)).fetchone()
+        if mv:
+            srcs = [dict(r) for r in conn.execute("SELECT id, url, format, server_name, validation_state, resolution, video_codec, audio_codec FROM streams WHERE entity_type='movie' AND entity_id=? AND status='active' ORDER BY score DESC", (content_id,)).fetchall()]
+            return JSONResponse({"ok": True, "type": "movie", "item": dict(mv), "sources": srcs})
+        se = conn.execute("SELECT * FROM series WHERE id = ? AND enabled = 1", (content_id,)).fetchone()
+        if se:
+            eps = [dict(r) for r in conn.execute("SELECT id, season_number, episode_number, title FROM episodes WHERE series_id=? ORDER BY season_number, episode_number", (content_id,)).fetchall()]
+            return JSONResponse({"ok": True, "type": "series", "item": dict(se), "episodes": eps})
+        ch = conn.execute("SELECT * FROM channels WHERE id = ? AND enabled = 1", (content_id,)).fetchone()
+        if ch:
+            srcs = [dict(r) for r in conn.execute("SELECT id, url, format, server_name, validation_state, resolution FROM streams WHERE entity_type='channel' AND entity_id=? AND status='active' ORDER BY score DESC", (content_id,)).fetchall()]
+            return JSONResponse({"ok": True, "type": "channel", "item": dict(ch), "sources": srcs})
+    finally:
+        conn.close()
+    raise HTTPException(status_code=404, detail="Contenido no encontrado")
+
+
+@app.get("/api/v1/play/{content_id}")
+async def v1_resolve_playback_by_id(content_id: str) -> JSONResponse:
+    """Resuelve fuentes autorizadas exclusivamente por identificador interno (nunca URL arbitraria)."""
+    conn = db.get_conn()
+    try:
+        rows = conn.execute(
+            """
+            SELECT entity_type, url, format, server_name, validation_state, score, video_codec, audio_codec, resolution
+            FROM streams
+            WHERE entity_id = ? AND status = 'active'
+            ORDER BY score DESC
+            LIMIT 8
+            """,
+            (content_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+    if not rows:
+        raise HTTPException(status_code=404, detail="No hay fuentes autorizadas activas para este identificador")
+    sources = [dict(r) for r in rows]
+    return JSONResponse(
+        {
+            "ok": True,
+            "content_id": content_id,
+            "entity_type": sources[0]["entity_type"],
+            "primary_url": sources[0]["url"],
+            "sources": sources,
+        }
+    )
+
+
+@app.get("/api/v1/search")
+async def v1_search(
+    q: str = Query(..., min_length=1),
+    limit: int = Query(25, ge=1, le=80),
+) -> JSONResponse:
+    """Busqueda unificada sin distincion de mayusculas/tildes agrupada por tipo y relevancia."""
+    q_norm = _norm_search_text(q)
+    tokens = [t for t in q_norm.split(" ") if t]
+    if not tokens:
+        return JSONResponse({"ok": True, "query": q, "fts5_available": False, "groups": {"movies": [], "series": [], "episodes": [], "channels": []}})
+
+    def _score_match(title: str, extra: str = "") -> int:
+        tn = _norm_search_text(title)
+        en = _norm_search_text(extra)
+        if tn == q_norm:
+            return 100
+        if tn.startswith(q_norm):
+            return 85
+        if q_norm in tn:
+            return 70
+        if all(t in (tn + " " + en) for t in tokens):
+            return 50
+        return 0
+
+    conn = db.get_conn()
+    try:
+        has_fts5 = _sqlite_has_fts5(conn)
+        movies_hits = []
+        for r in conn.execute("SELECT id, title, year, poster_url, genres_json, lang_variant FROM movies WHERE enabled=1 AND is_playable=1").fetchall():
+            sc = _score_match(r["title"], r["genres_json"] or "")
+            if sc > 0:
+                movies_hits.append({"id": r["id"], "type": "movie", "title": r["title"], "year": r["year"] or "", "poster": r["poster_url"] or "", "language": r["lang_variant"] or "", "score": sc})
+        series_hits = []
+        for r in conn.execute("SELECT id, title, year, poster_url, genres_json, lang_variant, is_anime FROM series WHERE enabled=1 AND is_playable=1").fetchall():
+            sc = _score_match(r["title"], r["genres_json"] or "")
+            if sc > 0:
+                series_hits.append({"id": r["id"], "type": "anime" if r["is_anime"] else "series", "title": r["title"], "year": r["year"] or "", "poster": r["poster_url"] or "", "language": r["lang_variant"] or "", "score": sc})
+        ep_hits = []
+        for r in conn.execute("SELECT e.id, e.series_id, e.season_number, e.episode_number, e.title, se.title AS series_title FROM episodes e JOIN series se ON se.id = e.series_id WHERE se.enabled=1 AND se.is_playable=1").fetchall():
+            sc = _score_match(r["title"], r["series_title"] or "")
+            if sc > 0:
+                ep_hits.append({"id": r["id"], "series_id": r["series_id"], "type": "episode", "season": int(r["season_number"]), "episode": int(r["episode_number"]), "title": r["title"], "series_title": r["series_title"], "score": sc})
+        ch_hits = []
+        for r in conn.execute("SELECT id, display_name, country_code, logo_url, live_bucket FROM channels WHERE enabled=1 AND COALESCE(latam_eligible,0)=1").fetchall():
+            sc = _score_match(r["display_name"], (r["live_bucket"] or "") + " " + (r["country_code"] or ""))
+            if sc > 0:
+                ch_hits.append({"id": r["id"], "type": "channel", "title": r["display_name"], "country": r["country_code"] or "", "logo": r["logo_url"] or "", "category": r["live_bucket"] or "", "score": sc + (10 if r["country_code"] == "PE" else 0)})
+    finally:
+        conn.close()
+
+    movies_hits.sort(key=lambda x: x["score"], reverse=True)
+    series_hits.sort(key=lambda x: x["score"], reverse=True)
+    ep_hits.sort(key=lambda x: x["score"], reverse=True)
+    ch_hits.sort(key=lambda x: x["score"], reverse=True)
+
+    return JSONResponse(
+        {
+            "ok": True,
+            "query": q,
+            "normalized_query": q_norm,
+            "fts5_available": has_fts5,
+            "total": len(movies_hits) + len(series_hits) + len(ep_hits) + len(ch_hits),
+            "groups": {
+                "movies": movies_hits[:limit],
+                "series": series_hits[:limit],
+                "episodes": ep_hits[:limit],
+                "channels": ch_hits[:limit],
+            },
+        }
+    )
+
+
+@app.get("/api/v1/providers")
+async def v1_providers() -> JSONResponse:
+    return JSONResponse(
+        {
+            "ok": True,
+            "registered_adapters": adapter_registry.list_registered_types(),
+            "providers": db.list_providers(),
+        }
+    )
+
+
+@app.get("/api/v1/diagnostics")
+async def v1_diagnostics() -> JSONResponse:
+    """Diagnostico tecnico seguro para Ajustes > Diagnostico (sin secretos ni credenciales)."""
+    t0 = time.time()
+    stats = db.get_db_stats()
+    errs = db.get_playback_errors(limit=5)
+    last_err = errs[0] if errs else None
+    if last_err and "stream_url" in last_err:
+        last_err = {k: v for k, v in last_err.items() if k != "stream_url"}
+    return JSONResponse(
+        {
+            "ok": True,
+            "backend_version": app.version,
+            "uptime_sec": int(time.time() - _SERVER_START_TIME),
+            "db_latency_ms": round((time.time() - t0) * 1000.0, 2),
+            "ffprobe_available": bool(media_validator.find_ffprobe()),
+            "tls_verify_enforced": True,
+            "ssrf_redirect_protection": True,
+            "allow_local_media_servers": _ALLOW_LOCAL_MEDIA_SERVERS,
+            "adapters_count": len(adapter_registry.list_registered_types()),
+            "counts": {
+                "movies": stats.get("movies_playable", 0),
+                "series": stats.get("series_playable", 0),
+                "episodes": stats.get("episodes_total", 0),
+                "channels": stats.get("channels_active", 0),
+            },
+            "last_playback_error": last_err,
+        }
     )

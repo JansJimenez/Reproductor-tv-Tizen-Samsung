@@ -125,6 +125,9 @@
     }
 
     function getScopeRoot() {
+        if (activeScope === 'update') {
+            return document.getElementById('update-modal');
+        }
         if (activeScope === 'tracks') {
             return document.getElementById('tracks-modal');
         }

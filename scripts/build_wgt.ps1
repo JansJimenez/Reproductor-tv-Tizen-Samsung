@@ -93,7 +93,7 @@ if (-not $SecurityProfile) {
 
 # 2. Compilar proyecto web excluyendo backend/ y scripts/ segun .tizenignore
 Write-Host "[INFO] Ejecutando tizen build-web..." -ForegroundColor Cyan
-& $TizenCli build-web -e "backend/*" -e "scripts/*" -e "RELEASE/*" -e ".github/*" -e "*.wgt" -e ".env*" -e "README.md" -e "Dockerfile" -e "render.yaml" -e ".gitignore" -e ".tizenignore" -- "$ProjectRoot"
+& $TizenCli build-web -e "backend/*" -e "scripts/*" -e "RELEASE/*" -e "ota/*" -e ".github/*" -e ".git/*" -e ".git" -e "*.wgt" -e ".env*" -e "README.md" -e "Dockerfile" -e "render.yaml" -e "version.json" -e ".gitignore" -e ".tizenignore" -- "$ProjectRoot"
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Fallo tizen build-web (codigo $LASTEXITCODE)."
     exit $LASTEXITCODE

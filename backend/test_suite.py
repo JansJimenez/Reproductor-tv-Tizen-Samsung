@@ -344,6 +344,80 @@ async def run_all_tests() -> None:
     print(f"[PASS] 27. Curador no destructivo v10.0 OK (DBZ 1990=1, Moderna ES=1, Old EN=0)")
     passed += 1
 
+    # 28. Validacion TLS estricta (0 verify=False) y proteccion SSRF en redirecciones
+    rs_src = open(os.path.join(ROOT_DIR, "backend", "resolver_server.py"), encoding="utf-8").read()
+    assert "verify=False" not in rs_src, "No debe existir verify=False en resolver_server.py"
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client5:
+        r_meta = await client5.get("/api/proxy", params={"url": "http://169.254.169.254/latest/meta-data/"})
+        assert r_meta.status_code == 400
+        r_loop = await client5.get("/api/proxy", params={"url": "http://127.0.0.1:8000/api/health"})
+        assert r_loop.status_code == 400
+    print("[PASS] 28. TLS estricto (0 verify=False) y proteccion SSRF bloquea metadatos/loopback")
+    passed += 1
+
+    # 29. Contrato uniforme de adaptadores (los 13 adaptadores exponen todos los metodos base)
+    from backend.adapters import registry as _reg
+    required_methods = ("check_availability", "get_catalog", "search", "get_details", "get_seasons", "get_episodes", "resolve_sources", "validate_media", "sync")
+    for atype in _reg.list_registered_types():
+        ad = _reg.get_adapter(atype)
+        for mname in required_methods:
+            assert hasattr(ad, mname) and callable(getattr(ad, mname)), f"{atype} falta {mname}"
+    print(f"[PASS] 29. Contrato uniforme verificado en {len(_reg.list_registered_types())} adaptadores")
+    passed += 1
+
+    # 30. API versionada /api/v1/movies y /api/v1/series con ETag -> 304 Not Modified
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client6:
+        rm1 = await client6.get("/api/v1/movies", params={"page": 1, "page_size": 10})
+        assert rm1.status_code == 200 and rm1.headers.get("etag")
+        rm304 = await client6.get("/api/v1/movies", params={"page": 1, "page_size": 10}, headers={"If-None-Match": rm1.headers["etag"]})
+        assert rm304.status_code == 304
+        rs1 = await client6.get("/api/v1/series", params={"page": 1, "page_size": 10})
+        assert rs1.status_code == 200 and rs1.json()["ok"] is True
+    print("[PASS] 30. /api/v1/movies y /api/v1/series con paginacion y ETag -> 304 OK")
+    passed += 1
+
+    # 31. Temporadas, episodios y detalle unificado /api/v1/content/{id}
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client7:
+        rc = await client7.get("/api/v1/content/mov_v10_new_es")
+        assert rc.status_code == 200 and rc.json()["type"] == "movie"
+        rsea = await client7.get("/api/v1/series/nonexistent_s/seasons")
+        assert rsea.status_code == 200 and rsea.json()["ok"] is True
+        rep = await client7.get("/api/v1/series/nonexistent_s/episodes")
+        assert rep.status_code == 200 and rep.json()["ok"] is True
+    print("[PASS] 31. /api/v1/content/{id}, /seasons y /episodes operativos")
+    passed += 1
+
+    # 32. Busqueda unificada /api/v1/search sin tildes/mayusculas agrupada por tipo
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client8:
+        rq = await client8.get("/api/v1/search", params={"q": "Película Moderna Perú"})
+        assert rq.status_code == 200
+        qdata = rq.json()
+        assert qdata["ok"] is True and qdata["normalized_query"] == "pelicula moderna peru"
+        assert len(qdata["groups"]["movies"]) >= 1
+    print(f"[PASS] 32. /api/v1/search normalizado sin tildes OK (fts5={qdata['fts5_available']}, hits={qdata['total']})")
+    passed += 1
+
+    # 33. Resolucion segura de reproduccion por ID interno /api/v1/play/{id}
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client9:
+        rp = await client9.get("/api/v1/play/mov_v10_new_es")
+        assert rp.status_code == 200 and rp.json()["primary_url"] == "https://example.org/new.mp4"
+        rp404 = await client9.get("/api/v1/play/id_inexistente_xyz")
+        assert rp404.status_code == 404
+    print("[PASS] 33. /api/v1/play/{id} resuelve por ID interno y rechaza inexistentes (404)")
+    passed += 1
+
+    # 34. /api/v1/providers y /api/v1/diagnostics sin secretos
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client10:
+        rpr = await client10.get("/api/v1/providers")
+        assert rpr.status_code == 200 and len(rpr.json()["registered_adapters"]) >= 13
+        rdg = await client10.get("/api/v1/diagnostics")
+        assert rdg.status_code == 200
+        dg = rdg.json()
+        assert dg["ok"] is True and dg["tls_verify_enforced"] is True and dg["ssrf_redirect_protection"] is True
+        assert "TestSecurePass_v5_#2026!" not in rdg.text
+    print(f"[PASS] 34. /api/v1/providers y /api/v1/diagnostics seguros (version={dg['backend_version']}, tls=True)")
+    passed += 1
+
     try:
         os.remove(_TMP_DB)
     except OSError:

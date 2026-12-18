@@ -223,7 +223,9 @@
 
     window.TizenStream.Config = {
         APP_NAME: 'TizenStream TV',
-        APP_VERSION: '10.0.0',
+        APP_VERSION: '10.3.1',
+        OTA_CONTENT_VERSION: '2026.12.18.1',
+        OTA_MANIFEST_URL: 'https://raw.githubusercontent.com/JansJimenez/Reproductor-tv-Tizen-Samsung/main/version.json',
         TMDB_REGION: 'PE',
         AUTONOMOUS_CATALOG_URL: 'data/autonomous_catalog.json',
         CANVAS_WIDTH: 1920,
@@ -233,7 +235,7 @@
         DEFAULT_TIMEZONE: 'America/Lima',
         TIMEZONE_OPTIONS: TIMEZONE_OPTIONS,
         OSD_TIMEOUT_MS: 4000,
-        FAILOVER_TIMEOUT_MS: 6000,
+        FAILOVER_TIMEOUT_MS: 30000,
         RESOLVER_TIMEOUT_MS: 45000,
         DEFAULT_RESOLVER_URL: 'http://127.0.0.1:8000',
         OFFLINE_TTL_MS: 12 * 3600 * 1000, // 12 horas

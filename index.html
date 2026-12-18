@@ -209,7 +209,7 @@
             <aside id="sidebar" class="sidebar">
                 <div class="sidebar-brand">
                     <div class="brand-play-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="#E50914"><path d="M5 3.5L20 12L5 20.5V3.5Z"/></svg>
+                        <img id="app-brand-logo" class="brand-logo-img" src="assets/logo.png" alt="TizenStream TV">
                     </div>
                     <div class="brand-wordmark">TIZENSTREAM</div>
                     <span class="brand-tv-pill">TV</span>
@@ -265,7 +265,7 @@
                     </button>
                 </nav>
                 <div class="sidebar-footer">
-                    <div class="sidebar-version-pill"><span class="version-dot"></span><span id="sidebar-version-txt">v10.0.0</span></div>
+                    <div class="sidebar-version-pill"><span class="version-dot"></span><span id="sidebar-version-txt">v10.3.1</span></div>
                 </div>
             </aside>
 
@@ -273,7 +273,37 @@
             <main id="main-content" class="main-content">
                 <div class="floating-clock" id="topbar-clock">00:00</div>
                 <div id="view-container" class="view-container"></div>
+                <div id="creator-credit" class="creator-credit">Creado por Jans Jimenez</div>
             </main>
+        </div>
+
+        <!-- Modal de Actualizacion OTA (navegable con control remoto Samsung) -->
+        <div id="update-modal" class="modal-backdrop hidden">
+            <div class="modal-panel update-modal-panel">
+                <div class="update-modal-kicker">ACTUALIZACI&Oacute;N DISPONIBLE</div>
+                <div class="modal-header update-modal-title" id="update-modal-title">Hay una actualizaci&oacute;n pendiente. &iquest;Deseas actualizar ahora?</div>
+                <div class="update-meta-row">
+                    <div class="update-meta-chip"><span class="update-meta-label">Versi&oacute;n instalada</span><span class="update-meta-val" id="update-cur-version">v10.2.0</span></div>
+                    <div class="update-meta-chip update-meta-chip-accent"><span class="update-meta-label">Nueva versi&oacute;n</span><span class="update-meta-val" id="update-new-version">v10.2.0</span></div>
+                    <div class="update-meta-chip"><span class="update-meta-label">Tama&ntilde;o</span><span class="update-meta-val" id="update-download-size">--</span></div>
+                    <div class="update-meta-chip"><span class="update-meta-label">Fecha</span><span class="update-meta-val" id="update-release-date">--</span></div>
+                </div>
+                <div class="update-changelog-title">Novedades de esta versi&oacute;n</div>
+                <ul id="update-changelog-list" class="update-changelog-list"></ul>
+                <div id="update-progress-wrap" class="update-progress-wrap hidden">
+                    <div class="update-progress-head">
+                        <span id="update-status-text" class="update-status-text">Preparando actualizaci&oacute;n...</span>
+                        <span id="update-progress-pct" class="update-progress-pct">0%</span>
+                    </div>
+                    <div class="update-progress-track">
+                        <div id="update-progress-fill" class="update-progress-fill" style="width:0%;"></div>
+                    </div>
+                </div>
+                <div class="modal-footer update-modal-actions">
+                    <button class="btn-primary focusable" id="update-accept-btn" data-zone="update" data-action="update-accept">Actualizar ahora</button>
+                    <button class="btn-secondary focusable" id="update-later-btn" data-zone="update" data-action="update-later">M&aacute;s tarde</button>
+                </div>
+            </div>
         </div>
 
         <!-- Overlay de carga global -->
@@ -286,14 +316,7 @@
         <div id="toast" class="toast toast-hidden"></div>
     </div>
 
-    <!-- Arquitectura modular ES5 pura bajo window.TizenStream -->
-    <script type="text/javascript" src="js/config.js"></script>
-    <script type="text/javascript" src="js/storage.js"></script>
-    <script type="text/javascript" src="js/parser.js"></script>
-    <script type="text/javascript" src="js/metadata.js"></script>
-    <script type="text/javascript" src="js/remote.js"></script>
-    <script type="text/javascript" src="js/player.js"></script>
-    <script type="text/javascript" src="js/ui.js"></script>
-    <script type="text/javascript" src="js/app.js"></script>
+    <!-- Bootstrap Loader Permanente A/B (100% ES5): carga ranura OTA activa (A/B) o fabrica del WGT -->
+    <script type="text/javascript" src="js/bootstrap_loader.js"></script>
 </body>
 </html>

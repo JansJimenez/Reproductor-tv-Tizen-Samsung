@@ -766,11 +766,21 @@
                 var epPlayable = !!(ep.isPlayable || ep.url || (ep.mirrors && ep.mirrors.length > 0));
                 var epThumb = ep.poster || ep.backdrop || item.backdrop || item.poster || item.placeholder;
                 var epCode = 'E' + (ep.episodeNumber < 10 ? '0' : '') + (ep.episodeNumber || (e + 1));
+                var epProg = (window.TizenStream.Storage && typeof window.TizenStream.Storage.getProgressFor === 'function')
+                    ? window.TizenStream.Storage.getProgressFor(ep.id)
+                    : null;
+                var epPct = epProg ? (epProg.percent || 0) : 0;
+                var epWatched = !!(epProg && (epProg.watched || epPct >= 92));
+                var epTag = epWatched ? '&#10003; Visto' : (epPct > 0 ? (epPct + '%') : (epPlayable ? 'HD' : 'Pronto'));
+                var epProgBar = (epPct > 0 && !epWatched)
+                    ? '<div class="continue-progress-track"><div class="continue-progress-fill" style="width:' + epPct + '%;"></div></div>'
+                    : '';
                 epCards += (
                     '<button class="episode-card focusable" data-zone="content" data-action="' + (epPlayable ? 'play-episode' : 'catalog-only-notice') + '" data-item-id="' + escapeHtml(ep.id) + '" data-season="' + selS + '" data-ep-index="' + e + '">' +
                         '<div class="episode-thumb-box">' +
                             '<img src="' + escapeHtml(epThumb) + '" onerror="this.src=\'' + item.placeholder + '\'" alt="' + escapeHtml(epCode) + '">' +
-                            '<span class="episode-dur-tag">' + (epPlayable ? 'HD' : 'Pronto') + '</span>' +
+                            '<span class="episode-dur-tag">' + epTag + '</span>' +
+                            epProgBar +
                         '</div>' +
                         '<div class="episode-card-info">' +
                             '<div class="episode-card-code">' + escapeHtml(epCode) + '</div>' +
@@ -965,7 +975,7 @@
         loadVisibleImages();
     }
 
-    function renderSettingsView(settings, deviceInfo, catalog, activeTab, resolverStatus) {
+    function renderSettingsView(settings, deviceInfo, catalog, activeTab, resolverStatus, optsDiag) {
         setTopbar('Ajustes', catalog.sourceName);
         setActiveSidebar('settings');
 
@@ -1196,6 +1206,44 @@
                     '<button class="btn-primary focusable" data-zone="content" data-action="play-test-embed">&#9654; Reproducir Stream</button>' +
                 '</div>'
             );
+        } else if (tab === 'diagnostics') {
+            var qInfo = (window.TizenStream.Storage && typeof window.TizenStream.Storage.getStorageQuotaInfo === 'function')
+                ? window.TizenStream.Storage.getStorageQuotaInfo()
+                : { usedKb: 0, maxKb: 5120, percent: 0, keysCount: 0 };
+            var diagObj = (optsDiag && typeof optsDiag === 'object') ? optsDiag : {};
+            var epTotalCount = 0;
+            var sPool = (catalog.series || []).concat(catalog.anime || []);
+            var si2;
+            for (si2 = 0; si2 < sPool.length; si2++) { epTotalCount += (sPool[si2].episodesCount || 0); }
+            var avReady = !!(window.TizenStream.Player && typeof window.TizenStream.Player.hasAVPlay === 'function' && window.TizenStream.Player.hasAVPlay());
+            var otaSt = (window.TizenStream.UpdateManager && typeof window.TizenStream.UpdateManager.getStatus === 'function')
+                ? window.TizenStream.UpdateManager.getStatus()
+                : { wgtVersion: CFG.APP_VERSION, otaContentVersion: CFG.OTA_CONTENT_VERSION || '2026.12.18.1', latestContentVersion: CFG.OTA_CONTENT_VERSION || '2026.12.18.1', status: 'idle', lastError: '', signatureAlgorithm: 'RSASSA-PKCS1-v1_5-SHA256' };
+            var otaStatusTxt = otaSt.status === 'available' ? 'Actualizacion OTA pendiente (' + otaSt.latestContentVersion + ')' :
+                               (otaSt.status === 'wgt_required' ? 'Requiere nuevo paquete WGT' :
+                               (otaSt.status === 'up_to_date' ? 'Al dia' :
+                               (otaSt.status === 'checking' ? 'Buscando...' :
+                               (otaSt.status === 'updated' ? 'Contenido actualizado (' + otaSt.otaContentVersion + ')' :
+                               (otaSt.status === 'rolled_back' ? 'Restaurado tras error' :
+                               (otaSt.status === 'error' ? (otaSt.lastError || 'Error de red') : 'Verificacion automatica cada 6h'))))));
+            formBody = (
+                '<div class="info-row"><span class="info-key">Modo operativo</span><span class="info-val">' + escapeHtml(settings.operationMode || 'auto') + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Backend local</span><span class="info-val">' + escapeHtml(diagObj.localStatus || rStatus.text || 'Sin probar') + (diagObj.localLatencyMs ? (' (' + diagObj.localLatencyMs + ' ms)') : '') + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Backend remoto</span><span class="info-val">' + escapeHtml(diagObj.remoteStatus || (settings.remoteBackendUrl ? 'Configurado' : 'No configurado')) + (diagObj.remoteLatencyMs ? (' (' + diagObj.remoteLatencyMs + ' ms)') : '') + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Catalogo cargado</span><span class="info-val">' + catalog.movies.length + ' pel. · ' + catalog.series.length + ' ser. · ' + (catalog.anime ? catalog.anime.length : 0) + ' anime (' + epTotalCount + ' eps) · ' + catalog.live.length + ' TV</span></div>' +
+                '<div class="info-row"><span class="info-key">Cache localStorage</span><span class="info-val">' + qInfo.usedKb + ' KB / ' + qInfo.maxKb + ' KB (' + qInfo.percent + '%, ' + qInfo.keysCount + ' claves)</span></div>' +
+                '<div class="info-row"><span class="info-key">Samsung AVPlay</span><span class="info-val">' + (avReady ? 'Disponible (Hardware)' : 'Fallback HTML5/HLS.js') + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Version paquete WGT</span><span class="info-val" id="diag-installed-ver">TizenStream TV v' + escapeHtml(otaSt.wgtVersion) + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Version contenido OTA</span><span class="info-val" id="diag-ota-content-ver">' + escapeHtml(otaSt.otaContentVersion) + ' · ' + escapeHtml(otaStatusTxt) + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Bootstrap A/B</span><span class="info-val" id="diag-ab-slot">Ranura ' + escapeHtml(String(otaSt.activeSlot || 'factory').toUpperCase()) + ' (respaldo: ' + escapeHtml(String(otaSt.lastGoodSlot || 'factory').toUpperCase()) + ' · ' + escapeHtml(otaSt.storageBackend || 'factory') + ')</span></div>' +
+                '<div class="info-row"><span class="info-key">Firma OTA</span><span class="info-val">' + escapeHtml(otaSt.signatureAlgorithm || 'RSASSA-PKCS1-v1_5-SHA256') + '</span></div>' +
+                '<div class="form-actions" style="margin-top:18px;">' +
+                    '<button class="btn-primary focusable" id="btn-check-updates-diag" data-zone="content" data-action="check-updates">Buscar actualizaciones</button>' +
+                    '<button class="btn-secondary focusable" data-zone="content" data-action="run-diagnostics">Probar conectividad</button>' +
+                    '<button class="btn-secondary focusable" data-zone="content" data-action="export-diagnostics">Exportar informe tecnico</button>' +
+                '</div>' +
+                (diagObj.exportedReport ? ('<div class="settings-hint" style="margin-top:12px;word-break:break-all;">' + escapeHtml(diagObj.exportedReport) + '</div>') : '')
+            );
         } else {
             var lang = settings.preferredLang || 'es-MX';
             var qual = settings.preferredQuality || 'auto';
@@ -1266,12 +1314,23 @@
                             '<button class="source-tab' + (tab === 'jellyfin' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="jellyfin">Jellyfin</button>' +
                             '<button class="source-tab' + (tab === 'resolver' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="resolver">Resolver / Proxy</button>' +
                             '<button class="source-tab' + (tab === 'meta' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="meta">Idioma / TMDB</button>' +
+                            '<button class="source-tab' + (tab === 'diagnostics' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="diagnostics">Diagnostico</button>' +
                         '</div>' +
                         formBody +
                     '</div>' +
                     '<div class="settings-side">' +
                         '<div class="settings-section-title">Informacion del Sistema</div>' +
-                        '<div class="info-row"><span class="info-key">Version</span><span class="info-val">TizenStream v' + CFG.APP_VERSION + '</span></div>' +
+                        (function () {
+                            var oSt = (window.TizenStream.UpdateManager && typeof window.TizenStream.UpdateManager.getStatus === 'function')
+                                ? window.TizenStream.UpdateManager.getStatus()
+                                : { wgtVersion: CFG.APP_VERSION, otaContentVersion: CFG.OTA_CONTENT_VERSION || '2026.12.18.1', latestContentVersion: CFG.OTA_CONTENT_VERSION || '2026.12.18.1' };
+                            return (
+                                '<div class="info-row"><span class="info-key">Paquete WGT</span><span class="info-val">v' + escapeHtml(oSt.wgtVersion) + '</span></div>' +
+                                '<div class="info-row"><span class="info-key">Contenido OTA</span><span class="info-val">' + escapeHtml(oSt.otaContentVersion) + '</span></div>' +
+                                '<div class="info-row"><span class="info-key">Ultimo OTA disponible</span><span class="info-val">' + escapeHtml(oSt.latestContentVersion) + '</span></div>' +
+                                '<div class="form-actions" style="margin:10px 0 14px 0;"><button class="btn-secondary focusable" id="btn-check-updates-side" data-zone="content" data-action="check-updates">Buscar actualizaciones</button></div>'
+                            );
+                        })() +
                         '<div class="info-row"><span class="info-key">Hardware</span><span class="info-val">' + escapeHtml(deviceInfo.platform) + '</span></div>' +
                         '<div class="info-row"><span class="info-key">Motor Video</span><span class="info-val">' + escapeHtml(deviceInfo.engine) + '</span></div>' +
                         '<div class="info-row"><span class="info-key">Idioma Audio/UI</span><span class="info-val">' + escapeHtml(langDisplay) + '</span></div>' +

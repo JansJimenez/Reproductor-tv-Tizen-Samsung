@@ -1,0 +1,46 @@
+{
+  "version": "2026.12.18.3",
+  "content_version": "2026.12.18.3",
+  "wgt_version": "10.3.1",
+  "min_compatible_version": "10.3.0",
+  "release_date": "2026-12-18",
+  "update_type": "ota_ab_bundle",
+  "changelog": [
+    "Arquitectura Bootstrap Loader permanente con doble ranura A/B y rollback automatico anti-brick.",
+    "Actualizacion remota OTA de HTML, CSS, JavaScript ES5, diseno, recursos, configuracion y catalogo.",
+    "Firma criptografica asimetrica real RSA-2048 (RSASSA-PKCS1-v1_5-SHA256) verificada con clave publica confiable.",
+    "Separacion independiente entre version base del paquete WGT y version del contenido/codigo OTA."
+  ],
+  "download_url": "https://raw.githubusercontent.com/JansJimenez/Reproductor-tv-Tizen-Samsung/main/ota/ota_bundle.json",
+  "download_size_bytes": 2094146,
+  "sha256": "60821f3dbcc11ee838f74bca4d81564f52b1bedf1d7d8a33a3da2e38edc831c7",
+  "signature": {
+    "algorithm": "RSASSA-PKCS1-v1_5-SHA256",
+    "key_id": "tizenstream-rsa2048-v1",
+    "value": "9fc8ec41a2471442091c984a763586a622fbd69e6324592497fed90aef0cd4321d82e4d330a18d4fbf30771c04ae8f2dee6d41faa8fb142c636d197a0f0b24630702d5e1f405e8d4c8af9bc007448f0e24c26630e3662a44392fdc848e16a72fe47077cc17c04bc4c0a3191bf960e1ade8ec6824ef0e4497cf0137e3dd331adbd082463ccf9092a8540165b1bfb923311b8dc9e4762d531947609efed72c5376a3e7602b308fe7357467cf0a14a304030f8e15b5b57d8d8e798edc2f2c4d5f81ec498bf91085060c1528b39214fa0bd995912af1a0c7a82c87672bf201f42cb51b7a28dc9532ecb3739b76d3ceaef3e49055bcdaa89e6f233292e78dfd793209"
+  },
+  "components": {
+    "catalog": {
+      "enabled": true,
+      "type": "autonomous_catalog_json"
+    },
+    "config": {
+      "enabled": true,
+      "overrides": {}
+    },
+    "css": {
+      "enabled": true,
+      "override_css": ""
+    },
+    "translations": {
+      "enabled": true,
+      "locale": "es-MX",
+      "overrides": {}
+    }
+  },
+  "wgt_release": {
+    "latest_wgt_version": "10.3.1",
+    "requires_sdb": true,
+    "note": "En Samsung Tizen 3.0 el contenido OTA se actualiza sobre HTTPS (TLS 1.2 + CORS) de forma independiente al paquete base .wgt, el cual requiere instalacion autorizada via SDB/Tizen CLI."
+  }
+}
