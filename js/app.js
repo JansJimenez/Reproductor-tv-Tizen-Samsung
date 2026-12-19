@@ -1875,6 +1875,36 @@
             return;
         }
 
+        // Si es una Serie/Anime/Novela de proveedor Xtream Codes, cargar temporadas y episodios reales bajo demanda
+        if (item.isXtreamSeries && typeof Parser.fetchXtreamSeriesInfo === 'function') {
+            Parser.fetchXtreamSeriesInfo(item, function (okXt, updatedShow) {
+                if (okXt && updatedShow && updatedShow.seasons) {
+                    var snKey;
+                    for (snKey in updatedShow.seasons) {
+                        if (Object.prototype.hasOwnProperty.call(updatedShow.seasons, snKey)) {
+                            registerItems(updatedShow.seasons[snKey]);
+                        }
+                    }
+                    if (state.currentSection === 'details' && state.currentDetailItem && state.currentDetailItem.id === updatedShow.id) {
+                        state.activeSeason = (updatedShow.seasonNumbers && updatedShow.seasonNumbers.length) ? updatedShow.seasonNumbers[0] : 1;
+                        UI.renderDetailsView(updatedShow, getRelatedItems(updatedShow), isFavorite(updatedShow.id), state.favorites, state.activeSeason, Store.getProgressFor(updatedShow.id));
+                        Remote.focus(document.getElementById('details-play-btn') || document.querySelector('#view-container .focusable'));
+                    }
+                }
+            });
+            return;
+        }
+
+        // Si es una Pelicula de proveedor Xtream Codes sin sinopsis completa, cargar get_vod_info
+        if (item.xtreamVodId && !item.description && typeof Parser.fetchXtreamVodInfo === 'function') {
+            Parser.fetchXtreamVodInfo(item, function (okVod) {
+                if (okVod && state.currentSection === 'details' && state.currentDetailItem && state.currentDetailItem.id === item.id) {
+                    UI.renderDetailsView(item, getRelatedItems(item), isFavorite(item.id), state.favorites, state.activeSeason, Store.getProgressFor(item.id));
+                    Remote.focus(document.getElementById('details-play-btn') || document.querySelector('#view-container .focusable'));
+                }
+            });
+        }
+
         // Enriquecimiento opcional con OMDb via backend (IMDb rating, duracion, reparto)
         if (!item.isLive && !item.omdbEnriched) {
             Meta.enrichWithOmdb(item, function (okOmdb) {
@@ -2750,11 +2780,41 @@
             var mn = trimStr(document.getElementById('cfg-m3u-name').value) || ('Lista M3U #' + (state.settings.sources.length + 1));
             var mu = trimStr(document.getElementById('cfg-m3u-url').value);
             if (!mu) { UI.showToast('Ingresa una URL M3U/M3U8 valida.'); return; }
-            state.settings.sources.push({ id: 'src_m3u_' + new Date().getTime(), type: 'm3u', name: mn, url: mu, enabled: true });
+            var editM3uId = state.editingSourceId || '';
+            var updatedM3u = false;
+            var mi;
+            if (editM3uId) {
+                for (mi = 0; mi < state.settings.sources.length; mi++) {
+                    if (state.settings.sources[mi].id === editM3uId && state.settings.sources[mi].type === 'm3u') {
+                        state.settings.sources[mi].name = mn;
+                        state.settings.sources[mi].url = mu;
+                        updatedM3u = true;
+                        break;
+                    }
+                }
+            }
+            if (!updatedM3u) {
+                state.settings.sources.push({ id: 'src_m3u_' + new Date().getTime(), type: 'm3u', name: mn, url: mu, enabled: true });
+            }
+            state.editingSourceId = '';
             Store.saveSettings(state.settings);
-            UI.showToast('Lista M3U guardada: ' + mn);
+            UI.showToast((updatedM3u ? 'Lista M3U actualizada: ' : 'Lista M3U guardada (protegida): ') + mn + '. Sincronizando...');
             UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'm3u');
             Remote.focusFirstIn(document.getElementById('view-container'));
+            reloadAllSources(true);
+            return;
+        }
+
+        if (action === 'test-xtream') {
+            var txs = trimStr(document.getElementById('cfg-xt-server').value);
+            var txu = trimStr(document.getElementById('cfg-xt-user').value);
+            var txp = trimStr(document.getElementById('cfg-xt-pass').value);
+            UI.showToast('Verificando cuenta Xtream...');
+            Parser.testXtreamAccount(txs, txu, txp, function (info) {
+                UI.showToast('Xtream OK: ' + info.status + ' · Expira: ' + info.expDate + ' · Conex: ' + info.activeCons + '/' + info.maxCons);
+            }, function (errMsg) {
+                UI.showToast(errMsg || 'Error conectando a Xtream.');
+            });
             return;
         }
 
@@ -2763,12 +2823,68 @@
             var xs = trimStr(document.getElementById('cfg-xt-server').value);
             var xu = trimStr(document.getElementById('cfg-xt-user').value);
             var xp = trimStr(document.getElementById('cfg-xt-pass').value);
-            if (!xs || !xu || !xp) { UI.showToast('Completa servidor, usuario y contrasena.'); return; }
-            state.settings.sources.push({ id: 'src_xt_' + new Date().getTime(), type: 'xtream', name: xn, server: xs, user: xu, pass: xp, enabled: true });
+            var editXtId = state.editingSourceId || '';
+            var updatedXt = false;
+            var xi;
+            if (editXtId) {
+                for (xi = 0; xi < state.settings.sources.length; xi++) {
+                    if (state.settings.sources[xi].id === editXtId && state.settings.sources[xi].type === 'xtream') {
+                        if (!xs) { UI.showToast('Completa la URL del servidor Xtream.'); return; }
+                        state.settings.sources[xi].name = xn;
+                        state.settings.sources[xi].server = xs;
+                        if (xu) { state.settings.sources[xi].user = xu; }
+                        if (xp) { state.settings.sources[xi].pass = xp; }
+                        updatedXt = true;
+                        break;
+                    }
+                }
+            }
+            if (!updatedXt) {
+                if (!xs || !xu || !xp) { UI.showToast('Completa servidor, usuario y contrasena.'); return; }
+                state.settings.sources.push({ id: 'src_xt_' + new Date().getTime(), type: 'xtream', name: xn, server: xs, user: xu, pass: xp, enabled: true });
+            }
+            state.editingSourceId = '';
             Store.saveSettings(state.settings);
-            UI.showToast('Xtream guardado: ' + xn);
+            UI.showToast((updatedXt ? 'Xtream actualizado: ' : 'Xtream guardado (cifrado): ') + xn + '. Sincronizando...');
             UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'xtream');
             Remote.focusFirstIn(document.getElementById('view-container'));
+            reloadAllSources(true);
+            return;
+        }
+
+        if (action === 'sync-source') {
+            UI.showToast('Sincronizando proveedor...');
+            reloadAllSources(true);
+            return;
+        }
+
+        if (action === 'edit-source') {
+            var eid = el.getAttribute('data-source-id');
+            var esrc = null;
+            var ei;
+            for (ei = 0; ei < state.settings.sources.length; ei++) {
+                if (state.settings.sources[ei].id === eid) { esrc = state.settings.sources[ei]; break; }
+            }
+            if (!esrc) { return; }
+            state.editingSourceId = esrc.id;
+            if (esrc.type === 'xtream') {
+                var nEl = document.getElementById('cfg-xt-name');
+                var sEl = document.getElementById('cfg-xt-server');
+                var uEl = document.getElementById('cfg-xt-user');
+                var pEl = document.getElementById('cfg-xt-pass');
+                if (nEl) { nEl.value = esrc.name || ''; }
+                if (sEl) { sEl.value = esrc.server || ''; }
+                if (uEl) { uEl.value = ''; uEl.placeholder = 'Dejar vacio para conservar usuario'; }
+                if (pEl) { pEl.value = ''; pEl.placeholder = 'Dejar vacio para conservar contrasena'; }
+                if (nEl) { Remote.focus(nEl); }
+            } else if (esrc.type === 'm3u') {
+                var mnEl = document.getElementById('cfg-m3u-name');
+                var muEl = document.getElementById('cfg-m3u-url');
+                if (mnEl) { mnEl.value = esrc.name || ''; }
+                if (muEl) { muEl.value = esrc.url || ''; }
+                if (mnEl) { Remote.focus(mnEl); }
+            }
+            UI.showToast('Editando proveedor "' + esrc.name + '". Modifica y pulsa Guardar.');
             return;
         }
 

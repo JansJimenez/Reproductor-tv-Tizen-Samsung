@@ -16,6 +16,211 @@
     var MAX_HISTORY_ITEMS = 30;
     var MAX_TMDB_CACHE = 140;
 
+    var CRED_PREFIX_V1 = 'enc_v1:';
+    var CRED_PREFIX_V2 = 'enc_v2:';
+    var DEVICE_KEY_STORAGE = 'ts_dev_k_v1';
+
+    function sha256ES5(str) {
+        if (window.TizenStream.BootstrapLoader && typeof window.TizenStream.BootstrapLoader.sha256Hex === 'function') {
+            return window.TizenStream.BootstrapLoader.sha256Hex(str);
+        }
+        if (window.TizenStream.UpdateManager && typeof window.TizenStream.UpdateManager.sha256Hex === 'function') {
+            return window.TizenStream.UpdateManager.sha256Hex(str);
+        }
+        // Fallback deterministico si se invocara antes de cargar BootstrapLoader
+        var h = 2166136261;
+        var s = String(str || '');
+        var i;
+        for (i = 0; i < s.length; i++) {
+            h ^= s.charCodeAt(i);
+            h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0;
+        }
+        return ('00000000' + h.toString(16)).slice(-8);
+    }
+
+    function randomHexBytes(byteCount) {
+        var out = '';
+        var i, b;
+        if (typeof window.crypto !== 'undefined' && typeof window.crypto.getRandomValues === 'function') {
+            var arr = new Uint8Array(byteCount);
+            window.crypto.getRandomValues(arr);
+            for (i = 0; i < byteCount; i++) {
+                out += ('0' + arr[i].toString(16)).slice(-2);
+            }
+            return out;
+        }
+        for (i = 0; i < byteCount; i++) {
+            b = Math.floor(Math.random() * 256) ^ ((new Date().getTime() >> (i % 8)) & 0xff);
+            out += ('0' + (b & 0xff).toString(16)).slice(-2);
+        }
+        return out;
+    }
+
+    function getOrCreateDeviceKey() {
+        try {
+            var k = window.localStorage.getItem(DEVICE_KEY_STORAGE);
+            if (k && /^[0-9a-f]{64}$/i.test(k)) { return k; }
+            var generated = randomHexBytes(32);
+            window.localStorage.setItem(DEVICE_KEY_STORAGE, generated);
+            return generated;
+        } catch (e) {
+            return sha256ES5('TS_FALLBACK_' + (navigator.userAgent || 'TV'));
+        }
+    }
+
+    function getDeviceSaltV1() {
+        var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : 'TizenStreamTV';
+        return 'TS_UN50MU6103_K1|' + ua.slice(0, 32);
+    }
+
+    function utf8EncodeBytes(str) {
+        var bytes = [];
+        var s = String(str || '');
+        var i, c;
+        for (i = 0; i < s.length; i++) {
+            c = s.charCodeAt(i);
+            if (c < 0x80) { bytes.push(c); }
+            else if (c < 0x800) { bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+            else { bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
+        }
+        return bytes;
+    }
+
+    function utf8DecodeBytes(bytes) {
+        var out = [];
+        var i = 0, c, c2, c3;
+        while (i < bytes.length) {
+            c = bytes[i++];
+            if (c < 0x80) { out.push(String.fromCharCode(c)); }
+            else if ((c & 0xe0) === 0xc0 && i < bytes.length) {
+                c2 = bytes[i++];
+                out.push(String.fromCharCode(((c & 0x1f) << 6) | (c2 & 0x3f)));
+            } else if (i + 1 < bytes.length) {
+                c2 = bytes[i++];
+                c3 = bytes[i++];
+                out.push(String.fromCharCode(((c & 0x0f) << 12) | ((c2 & 0x3f) << 6) | (c3 & 0x3f)));
+            }
+        }
+        return out.join('');
+    }
+
+    function sha256CtrXor(bytes, keyHex, nonceHex) {
+        var out = [];
+        var blockIdx = 0;
+        var i, streamHex, kByte;
+        for (i = 0; i < bytes.length; i++) {
+            if (i % 32 === 0) {
+                streamHex = sha256ES5(keyHex + '|' + nonceHex + '|' + blockIdx);
+                blockIdx++;
+            }
+            kByte = parseInt(streamHex.substr((i % 32) * 2, 2), 16) || 0;
+            out.push((bytes[i] ^ kByte) & 0xff);
+        }
+        return out;
+    }
+
+    function encodeCred(plain) {
+        var s = String(plain || '');
+        if (!s) { return ''; }
+        if (s.indexOf(CRED_PREFIX_V2) === 0) { return s; }
+        if (s.indexOf(CRED_PREFIX_V1) === 0) { s = decodeCred(s); }
+        var devKey = getOrCreateDeviceKey();
+        var nonce = randomHexBytes(16);
+        var plainBytes = utf8EncodeBytes(s);
+        var cipherBytes = sha256CtrXor(plainBytes, devKey, nonce);
+        var cipherHex = '';
+        var i;
+        for (i = 0; i < cipherBytes.length; i++) {
+            cipherHex += ('0' + cipherBytes[i].toString(16)).slice(-2);
+        }
+        var mac = sha256ES5('MAC|' + devKey + '|' + nonce + '|' + cipherHex);
+        return CRED_PREFIX_V2 + nonce + ':' + cipherHex + ':' + mac;
+    }
+
+    function decodeCred(val) {
+        var s = String(val || '');
+        if (!s) { return ''; }
+        if (s.indexOf(CRED_PREFIX_V2) === 0) {
+            var parts = s.slice(CRED_PREFIX_V2.length).split(':');
+            if (parts.length !== 3) { return ''; }
+            var nonce = parts[0];
+            var cipherHex = parts[1];
+            var mac = parts[2];
+            var devKey = getOrCreateDeviceKey();
+            var expectedMac = sha256ES5('MAC|' + devKey + '|' + nonce + '|' + cipherHex);
+            if (mac !== expectedMac) { return ''; }
+            var cBytes = [];
+            var j;
+            for (j = 0; j + 2 <= cipherHex.length; j += 2) {
+                cBytes.push(parseInt(cipherHex.substr(j, 2), 16) || 0);
+            }
+            return utf8DecodeBytes(sha256CtrXor(cBytes, devKey, nonce));
+        }
+        if (s.indexOf(CRED_PREFIX_V1) === 0) {
+            var hex = s.slice(CRED_PREFIX_V1.length);
+            var key = getDeviceSaltV1();
+            var chars = [];
+            var i, idx = 0, code;
+            for (i = 0; i + 4 <= hex.length; i += 4) {
+                code = parseInt(hex.substr(i, 4), 16) ^ key.charCodeAt(idx % key.length) ^ ((idx * 31 + 17) & 0xff);
+                chars.push(String.fromCharCode(code));
+                idx++;
+            }
+            return chars.join('');
+        }
+        return s;
+    }
+
+    function sanitizeUrlForLogs(url) {
+        var u = String(url || '');
+        if (!u) { return ''; }
+        u = u.replace(/(\/(?:live|movie|series)\/)([^\/]+)\/([^\/]+)(\/)/gi, '$1****/****$4');
+        u = u.replace(/([?&](?:username|user|password|pass|token|api_key)=)[^&]+/gi, '$1****');
+        return u;
+    }
+
+    function cloneSourceDecoded(src) {
+        if (!src || typeof src !== 'object') { return src; }
+        var copy = {};
+        var k;
+        for (k in src) {
+            if (Object.prototype.hasOwnProperty.call(src, k)) { copy[k] = src[k]; }
+        }
+        if (copy.user) { copy.user = decodeCred(copy.user); }
+        if (copy.pass) { copy.pass = decodeCred(copy.pass); }
+        if (copy.apiKey) { copy.apiKey = decodeCred(copy.apiKey); }
+        if (copy.url) { copy.url = decodeCred(copy.url); }
+        return copy;
+    }
+
+    function cloneSourceEncoded(src) {
+        if (!src || typeof src !== 'object') { return src; }
+        var copy = {};
+        var k;
+        for (k in src) {
+            if (Object.prototype.hasOwnProperty.call(src, k)) { copy[k] = src[k]; }
+        }
+        if (copy.user) { copy.user = encodeCred(copy.user); }
+        if (copy.pass) { copy.pass = encodeCred(copy.pass); }
+        if (copy.apiKey) { copy.apiKey = encodeCred(copy.apiKey); }
+        if (copy.url && /(password=|pass=|token=|key=)/i.test(String(copy.url))) {
+            copy.url = encodeCred(copy.url);
+        }
+        return copy;
+    }
+
+    function maskSourceForDisplay(src) {
+        if (!src) { return ''; }
+        if (src.type === 'xtream') {
+            return String(src.server || '') + ' · usuario protegido';
+        }
+        if (src.type === 'jellyfin') {
+            return String(src.server || '') + ' · API Key protegida';
+        }
+        var u = String(src.url || '');
+        return u.replace(/([?&](?:username|user|password|pass|token|api_key)=)[^&]+/gi, '$1****');
+    }
+
     function readJson(key, fallback) {
         try {
             var raw = window.localStorage.getItem(key);
@@ -102,7 +307,7 @@
         var i;
         for (i = 0; i < rawSources.length; i++) {
             if (rawSources[i] && rawSources[i].id !== 'src_default_pe') {
-                cleanSources.push(rawSources[i]);
+                cleanSources.push(cloneSourceDecoded(rawSources[i]));
             }
         }
 
@@ -143,11 +348,25 @@
     }
 
     function saveSettings(settings) {
-        if (settings) {
-            settings.tmdbLang = settings.preferredLang === 'es-ES' ? 'es-ES' : 'es-MX';
-            settings.preferredLang = settings.tmdbLang;
+        if (!settings) { return false; }
+        settings.tmdbLang = settings.preferredLang === 'es-ES' ? 'es-ES' : 'es-MX';
+        settings.preferredLang = settings.tmdbLang;
+        var toStore = {};
+        var k;
+        for (k in settings) {
+            if (Object.prototype.hasOwnProperty.call(settings, k)) {
+                toStore[k] = settings[k];
+            }
         }
-        return writeJson(KEYS.SETTINGS, settings);
+        if (Object.prototype.toString.call(settings.sources) === '[object Array]') {
+            var encList = [];
+            var i;
+            for (i = 0; i < settings.sources.length; i++) {
+                encList.push(cloneSourceEncoded(settings.sources[i]));
+            }
+            toStore.sources = encList;
+        }
+        return writeJson(KEYS.SETTINGS, toStore);
     }
 
     // --- Canales caidos con expiracion automatica de 12 horas ---
@@ -409,6 +628,10 @@
         for (i = 0; i < items.length && slim.length < 90; i++) {
             var it = items[i];
             if (!it || !it.url) { continue; }
+            // Nunca almacenar URLs con credenciales Xtream/M3U en la cache publica localStorage
+            if (it.xtreamSource || it.xtreamVodId || /\/(?:live|movie|series)\/[^\/]+\/[^\/]+\//i.test(String(it.url)) || /(password=|api_key=|token=)/i.test(String(it.url))) {
+                continue;
+            }
             slim.push({
                 id: it.id,
                 title: it.title,
@@ -530,8 +753,8 @@
             title: String(entry.title || 'Desconocido'),
             engine: String(entry.engine || 'avplay'),
             code: String(entry.code || 'ERR'),
-            message: String(entry.message || '').slice(0, 180),
-            url: String(entry.url || '').slice(0, 220)
+            message: sanitizeUrlForLogs(String(entry.message || '')).slice(0, 180),
+            url: sanitizeUrlForLogs(String(entry.url || '')).slice(0, 220)
         });
         if (list.length > 30) {
             list = list.slice(0, 30);
@@ -651,6 +874,8 @@
         getDefaultSettings: getDefaultSettings,
         getSettings: getSettings,
         saveSettings: saveSettings,
+        maskSourceForDisplay: maskSourceForDisplay,
+        sanitizeUrlForLogs: sanitizeUrlForLogs,
         markChannelOffline: markChannelOffline,
         isChannelOffline: isChannelOffline,
         getOfflineCount: getOfflineCount,

@@ -1,9 +1,9 @@
 {
-  "version": "2026.12.18.3",
-  "content_version": "2026.12.18.3",
+  "version": "2026.12.18.4",
+  "content_version": "2026.12.18.4",
   "wgt_version": "10.3.1",
   "min_compatible_version": "10.3.0",
-  "release_date": "2026-12-18",
+  "release_date": "2026-12-19",
   "update_type": "ota_ab_bundle",
   "changelog": [
     "Arquitectura Bootstrap Loader permanente con doble ranura A/B y rollback automatico anti-brick.",
@@ -12,12 +12,12 @@
     "Separacion independiente entre version base del paquete WGT y version del contenido/codigo OTA."
   ],
   "download_url": "https://raw.githubusercontent.com/JansJimenez/Reproductor-tv-Tizen-Samsung/main/ota/ota_bundle.json",
-  "download_size_bytes": 2094146,
-  "sha256": "60821f3dbcc11ee838f74bca4d81564f52b1bedf1d7d8a33a3da2e38edc831c7",
+  "download_size_bytes": 2129569,
+  "sha256": "9cc79d8029578a0569652e64ced89100504f8d2850950807bc64aa949bb9aff5",
   "signature": {
     "algorithm": "RSASSA-PKCS1-v1_5-SHA256",
     "key_id": "tizenstream-rsa2048-v1",
-    "value": "9fc8ec41a2471442091c984a763586a622fbd69e6324592497fed90aef0cd4321d82e4d330a18d4fbf30771c04ae8f2dee6d41faa8fb142c636d197a0f0b24630702d5e1f405e8d4c8af9bc007448f0e24c26630e3662a44392fdc848e16a72fe47077cc17c04bc4c0a3191bf960e1ade8ec6824ef0e4497cf0137e3dd331adbd082463ccf9092a8540165b1bfb923311b8dc9e4762d531947609efed72c5376a3e7602b308fe7357467cf0a14a304030f8e15b5b57d8d8e798edc2f2c4d5f81ec498bf91085060c1528b39214fa0bd995912af1a0c7a82c87672bf201f42cb51b7a28dc9532ecb3739b76d3ceaef3e49055bcdaa89e6f233292e78dfd793209"
+    "value": "7004aa9b5ef112e393517b8d4612544b6edd9ba4d4240a7678b3385209a0895e3e2fcafb2267e3019bde83457fcf75cdf7664f48bd05682e1a90e65b0ea98dc21d572b27e085d5735e860538e4445a9e7f87c7970a32834ce7b982f92d8cdb1f129f8dec379c1f9fccf4294fbe0c475c89169f5d3078d97e16a9bdd97645411a396377d3dc8de7aa602cf362e41308bf39fef2bfe1c636d014b5fe080dad2806ba94f104b53f41b03cc3f8c6347d536fc7994fd4c2c7b74fd68361da55e3be1b8cf6066efd37cad8a880e4a4e7ccefbb50bb8365b2fa46c1796f641459f9fcbb4294066cd39d2d93c65612794a340ede243f31e16ec88e40a2a5bfc44f9fae71"
   },
   "components": {
     "catalog": {

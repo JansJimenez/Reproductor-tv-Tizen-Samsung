@@ -1010,7 +1010,9 @@
                 var s = sources[i];
                 if (filterType && s.type !== filterType) { continue; }
                 count++;
-                var sub = s.type === 'm3u' ? s.url : (s.server + ' (' + (s.user || s.userId || s.type) + ')');
+                var sub = (window.TizenStream.Storage && typeof window.TizenStream.Storage.maskSourceForDisplay === 'function')
+                    ? window.TizenStream.Storage.maskSourceForDisplay(s)
+                    : (s.type === 'm3u' ? s.url : (s.server + ' (protegido)'));
                 html += (
                     '<div class="source-item-row">' +
                         '<div class="source-item-meta">' +
@@ -1018,6 +1020,8 @@
                             '<div class="source-item-sub">' + escapeHtml(sub) + '</div>' +
                         '</div>' +
                         '<div class="source-item-actions">' +
+                            '<button class="btn-mini focusable" data-zone="content" data-action="sync-source" data-source-id="' + escapeHtml(s.id) + '">Actualizar</button>' +
+                            '<button class="btn-mini focusable" data-zone="content" data-action="edit-source" data-source-id="' + escapeHtml(s.id) + '">Editar</button>' +
                             '<button class="btn-mini' + (s.enabled ? ' btn-mini-on' : '') + ' focusable" data-zone="content" data-action="toggle-source" data-source-id="' + escapeHtml(s.id) + '">' + (s.enabled ? 'Activa' : 'Pausada') + '</button>' +
                             '<button class="btn-mini btn-mini-del focusable" data-zone="content" data-action="delete-source" data-source-id="' + escapeHtml(s.id) + '">Eliminar</button>' +
                         '</div>' +
@@ -1058,7 +1062,7 @@
                     '</div>' +
                 '</div>' +
                 '<div class="form-actions">' +
-                    '<button class="btn-primary focusable" data-zone="content" data-action="add-m3u">+ Agregar M3U</button>' +
+                    '<button class="btn-primary focusable" data-zone="content" data-action="add-m3u">+ Guardar y Sincronizar M3U</button>' +
                     '<button class="btn-secondary focusable" data-zone="content" data-action="reload-all">Recargar Catalogo</button>' +
                 '</div>' +
                 buildSourcesList('m3u')
@@ -1086,7 +1090,8 @@
                     '</div>' +
                 '</div>' +
                 '<div class="form-actions">' +
-                    '<button class="btn-primary focusable" data-zone="content" data-action="add-xtream">+ Guardar Xtream</button>' +
+                    '<button class="btn-primary focusable" data-zone="content" data-action="add-xtream">+ Guardar y Sincronizar Xtream</button>' +
+                    '<button class="btn-secondary focusable" data-zone="content" data-action="test-xtream">Probar Conexion</button>' +
                     '<button class="btn-secondary focusable" data-zone="content" data-action="reload-all">Recargar Catalogo</button>' +
                 '</div>' +
                 buildSourcesList('xtream')

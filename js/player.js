@@ -225,12 +225,15 @@
     function reportStreamErrorToBackend(url, errText) {
         var base = normalizeBaseUrl(state.resolverBaseUrl);
         if (!base || !url) { return; }
+        var safeUrl = (window.TizenStream.Storage && typeof window.TizenStream.Storage.sanitizeUrlForLogs === 'function')
+            ? window.TizenStream.Storage.sanitizeUrlForLogs(url)
+            : String(url);
         try {
             var xhr = new XMLHttpRequest();
             xhr.open('POST', base + '/api/stream-error', true);
             xhr.timeout = 4000;
             xhr.setRequestHeader('Content-Type', 'application/json');
-            xhr.send(JSON.stringify({ url: url, error: String(errText || 'error') }));
+            xhr.send(JSON.stringify({ url: safeUrl, error: String(errText || 'error') }));
         } catch (e) {}
     }
 
@@ -1047,12 +1050,15 @@
     function recordPlaybackDiagnostic(code, message, streamUrl) {
         var item = state.currentItem || {};
         if (window.TizenStream.Storage && typeof window.TizenStream.Storage.addPlaybackError === 'function') {
+            var safeErrUrl = (window.TizenStream.Storage && typeof window.TizenStream.Storage.sanitizeUrlForLogs === 'function')
+                ? window.TizenStream.Storage.sanitizeUrlForLogs(streamUrl || state.currentMirrorRawUrl || '')
+                : String(streamUrl || state.currentMirrorRawUrl || '');
             window.TizenStream.Storage.addPlaybackError({
                 title: item.title || 'Stream',
                 engine: state.engine || 'avplay',
                 code: code || 'PLAY_ERR',
                 message: message || '',
-                url: streamUrl || state.currentMirrorRawUrl || ''
+                url: safeErrUrl
             });
         }
         var base = normalizeBaseUrl(state.resolverBaseUrl);

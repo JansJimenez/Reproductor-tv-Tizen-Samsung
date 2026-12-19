@@ -43,6 +43,7 @@ def run_suite():
         browser = p.chromium.launch(headless=True)
         ctx = browser.new_context(viewport={"width": 1920, "height": 1080})
         page = ctx.new_page()
+        page.add_init_script("localStorage.setItem('ts_ota_state_v10', JSON.stringify({postponedVersion:'2026.12.18.3'}));")
         page.on("pageerror", lambda err: page_errors.append(str(err)))
 
         # 1. Inicio autonomo sin backend
@@ -91,6 +92,9 @@ def run_suite():
         passed += 1
 
         # 5. Panel de Diagnostico en Configuracion + exportacion segura sin secretos
+        if page.locator("#update-modal:not(.hidden)").count() > 0:
+            page.click("#update-later-btn")
+            page.wait_for_timeout(200)
         page.click('[data-section="settings"]')
         page.wait_for_timeout(600)
         page.click('[data-tab="diagnostics"]')

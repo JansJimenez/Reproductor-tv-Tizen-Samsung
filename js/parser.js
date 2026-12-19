@@ -360,6 +360,7 @@
             g.indexOf('animacion japonesa') !== -1 || g.indexOf('shonen') !== -1 ||
             g.indexOf('isekai') !== -1 || u.indexOf('/anime/') !== -1) { return 'anime'; }
         if (g.indexOf('serie') !== -1 || g.indexOf('temporada') !== -1 ||
+            g.indexOf('novela') !== -1 || g.indexOf('telenovela') !== -1 ||
             u.indexOf('/series/') !== -1 ||
             /\b(?:s\d{1,2}\s*e\d{1,2}|t\d{1,2}\s*e\d{1,2}|\d{1,2}x\d{1,2}|temporada\s*\d+)\b/i.test(t)) { return 'series'; }
         if (g.indexOf('pelicula') !== -1 || g.indexOf('movie') !== -1 ||
@@ -475,6 +476,11 @@
             mirrorKey: mirrorKey,
             mirrors: item.mirrors && item.mirrors.length ? item.mirrors.slice(0) : (item.url ? [trimStr(item.url)] : []),
             mirrorObjects: item.mirrorObjects && item.mirrorObjects.length ? item.mirrorObjects.slice(0) : [],
+            language: item.language || (type === 'live' ? chLang : (vodLangs[0] === 'Espana' ? 'Espanol Espana' : 'Espanol Latino')),
+            xtreamVodId: item.xtreamVodId || '',
+            xtreamSource: item.xtreamSource || null,
+            addedTs: Number(item.addedTs || 0),
+            isNovela: !!item.isNovela,
             title: displayTitle || ('Stream #' + (index + 1)),
             seriesTitle: item.seriesTitle || '',
             explicitSeason: item.explicitSeason || 0,
@@ -490,7 +496,6 @@
             group: group,
             category: liveCat || group,
             liveCategory: liveCat,
-            language: chLang,
             vodLanguages: vodLangs,
             genres: genres,
             type: type,
@@ -626,9 +631,29 @@
         var seenVod = {};
         var i;
 
+        var directXtreamSeries = [];
+        var directXtreamAnime = [];
         for (i = 0; i < rawItems.length; i++) {
             var item = rawItems[i];
-            if (!item || (!item.url && !item.isArchiveVod)) { continue; }
+            if (!item || (!item.url && !item.isArchiveVod && !item.isXtreamSeries)) { continue; }
+            if (item.isXtreamSeries) {
+                if (!item.placeholder) {
+                    item.placeholder = makePlaceholder(item.title, item.type, item.type === 'anime' ? 'ANIME' : (item.isNovela ? 'NOVELA' : 'SERIE'));
+                }
+                if (!item.genres) {
+                    item.genres = item.rawGenres && item.rawGenres.length ? item.rawGenres : [item.group || 'Series'];
+                }
+                if (!item.vodLanguages) {
+                    item.vodLanguages = [item.language === 'Espanol Espana' ? 'Espana' : 'Latino'];
+                }
+                if (item.type === 'anime') {
+                    directXtreamAnime.push(item);
+                } else {
+                    directXtreamSeries.push(item);
+                }
+                catalog.playableById[item.id] = item;
+                continue;
+            }
             var normalized = item.placeholder ? item : normalizeSingleItem(item, i);
 
             if (normalized.type === 'live') {
@@ -664,8 +689,8 @@
             }
         }
 
-        catalog.series = groupShows(rawSeries, 'series');
-        catalog.anime = groupShows(rawAnime, 'anime');
+        catalog.series = directXtreamSeries.concat(groupShows(rawSeries, 'series'));
+        catalog.anime = directXtreamAnime.concat(groupShows(rawAnime, 'anime'));
         for (i = 0; i < catalog.series.length; i++) { catalog.all.push(catalog.series[i]); }
         for (i = 0; i < catalog.anime.length; i++) { catalog.all.push(catalog.anime[i]); }
 
@@ -1038,14 +1063,110 @@
         });
     }
 
-    // --- CONECTORES PERSONALIZADOS (M3U, XTREAM, JELLYFIN) ---
+    // --- CONECTORES PERSONALIZADOS COMPLETOS (M3U/M3U8 MASIVO, XTREAM CODES FULL, JELLYFIN) ---
+
+    var MAX_CUSTOM_M3U_ITEMS = 25000;
+    var MAX_XTREAM_LIVE = 15000;
+    var MAX_XTREAM_VOD = 15000;
+    var MAX_XTREAM_SERIES = 5000;
+    var xtreamSeriesInfoCache = {};
+    var xtreamVodInfoCache = {};
+
+    function detectXtreamLang(text) {
+        var low = normalizeAscii(text || '');
+        if (/(latino|\blat\b|es-mx|es-419|espanol latino|latam|mexico|peru|colombia|argentina|chile)/.test(low)) {
+            return 'Espanol Latino';
+        }
+        if (/(castellano|es-es|espana|espanol espana|\besp\b)/.test(low)) {
+            return 'Espanol Espana';
+        }
+        if (/(subtitulad|\bsub\b|\bvose\b)/.test(low)) {
+            return 'Subtitulado';
+        }
+        if (/(espanol|\bes\b)/.test(low)) {
+            return 'Espanol Latino';
+        }
+        return 'Idioma Original';
+    }
+
+    function xtreamLangRank(lang) {
+        if (lang === 'Espanol Latino') { return 0; }
+        if (lang === 'Espanol Espana') { return 1; }
+        if (lang === 'Subtitulado') { return 2; }
+        return 3;
+    }
+
+    function isNovelaCategory(catName, title) {
+        var low = normalizeAscii((catName || '') + ' ' + (title || ''));
+        return /(novela|telenovela|turcas|dorama|k-drama|kdrama|televisa|telemundo|caracol|rcn)/.test(low);
+    }
+
+    function extractYearFromTitle(title, fallbackDate) {
+        var m = String(title || '').match(/\b(19\d{2}|20\d{2})\b/);
+        if (m) { return m[1]; }
+        var m2 = String(fallbackDate || '').match(/\b(19\d{2}|20\d{2})\b/);
+        return m2 ? m2[1] : '';
+    }
 
     function fetchCustomM3U(source, onDone) {
         httpGet(source.url, function (txt) {
             try {
-                onDone(parseM3URaw(txt, { sourceName: source.name || 'M3U' }).slice(0, CFG.MAX_M3U_PER_SOURCE), true);
+                var parsed = parseM3URaw(txt, { sourceName: source.name || 'M3U' });
+                if (parsed.length > MAX_CUSTOM_M3U_ITEMS) {
+                    parsed = parsed.slice(0, MAX_CUSTOM_M3U_ITEMS);
+                }
+                var i;
+                for (i = 0; i < parsed.length; i++) {
+                    var it = parsed[i];
+                    it.language = detectXtreamLang((it.group || '') + ' ' + (it.title || ''));
+                    if (it.type === 'series' && isNovelaCategory(it.group, it.title)) {
+                        it.group = 'Novelas';
+                        it.isNovela = true;
+                    }
+                }
+                parsed.sort(function (a, b) {
+                    return xtreamLangRank(a.language) - xtreamLangRank(b.language);
+                });
+                onDone(parsed, true);
             } catch (e) { onDone([], false); }
         }, function () { onDone([], false); });
+    }
+
+    function testXtreamAccount(server, username, password, onOk, onErr) {
+        var base = trimStr(server).replace(/\/+$/, '');
+        var user = encodeURIComponent(trimStr(username));
+        var pass = encodeURIComponent(trimStr(password));
+        if (!base || !user || !pass) {
+            if (onErr) { onErr('Completa servidor, usuario y contrasena.'); }
+            return;
+        }
+        httpGet(base + '/player_api.php?username=' + user + '&password=' + pass, function (txt) {
+            try {
+                var data = JSON.parse(txt);
+                var ui = (data && data.user_info) ? data.user_info : null;
+                if (!ui || String(ui.auth) === '0') {
+                    if (onErr) { onErr('Credenciales Xtream rechazadas por el servidor.'); }
+                    return;
+                }
+                var expStr = 'Sin limite';
+                if (ui.exp_date && Number(ui.exp_date) > 0) {
+                    var d = new Date(Number(ui.exp_date) * 1000);
+                    expStr = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+                }
+                if (onOk) {
+                    onOk({
+                        status: ui.status || 'Active',
+                        expDate: expStr,
+                        activeCons: ui.active_cons || '0',
+                        maxCons: ui.max_connections || '1'
+                    });
+                }
+            } catch (e) {
+                if (onErr) { onErr('Respuesta invalida del servidor Xtream.'); }
+            }
+        }, function () {
+            if (onErr) { onErr('No se pudo conectar al servidor Xtream.'); }
+        });
     }
 
     function fetchXtreamSource(source, onDone) {
@@ -1055,8 +1176,8 @@
         if (!base || !user || !pass) { onDone([], false); return; }
 
         var apiBase = base + '/player_api.php?username=' + user + '&password=' + pass;
-        var res = { liveCats: {}, vodCats: {}, live: [], vod: [] };
-        var pending = 4;
+        var res = { liveCats: {}, vodCats: {}, serCats: {}, live: [], vod: [], series: [] };
+        var pending = 6;
 
         function mapCats(txt) {
             var m = {};
@@ -1072,52 +1193,292 @@
             pending--;
             if (pending > 0) { return; }
             var items = [];
-            var i;
-            for (i = 0; i < res.live.length; i++) {
-                var ch = res.live[i];
-                items.push({
-                    id: 'xt_l_' + ch.stream_id,
-                    title: ch.name || ('Canal ' + ch.stream_id),
-                    url: base + '/live/' + user + '/' + pass + '/' + ch.stream_id + '.m3u8',
-                    logo: ch.stream_icon || '',
-                    tvgId: ch.epg_channel_id || '',
-                    group: res.liveCats[String(ch.category_id)] || 'TV en Vivo',
-                    sourceListName: source.name || 'Xtream',
-                    type: 'live'
-                });
-            }
-            for (i = 0; i < res.vod.length; i++) {
-                var mv = res.vod[i];
-                var ext = mv.container_extension || 'mp4';
-                var catName = res.vodCats[String(mv.category_id)] || 'Peliculas';
-                items.push({
-                    id: 'xt_v_' + mv.stream_id,
-                    title: mv.name || ('Pelicula ' + mv.stream_id),
-                    url: base + '/movie/' + user + '/' + pass + '/' + mv.stream_id + '.' + ext,
-                    logo: mv.stream_icon || '',
-                    group: catName,
-                    sourceListName: source.name || 'Xtream',
-                    type: detectContentType(catName, '', mv.name, null) === 'anime' ? 'anime' : 'movies'
-                });
-            }
-            if (items.length > 0) { onDone(items, true); return; }
+            var CHUNK_SIZE = 2000;
 
-            var m3uUrl = base + '/get.php?username=' + user + '&password=' + pass + '&type=m3u_plus&output=m3u8';
-            httpGet(m3uUrl, function (txt) {
-                onDone(parseM3URaw(txt, { sourceName: source.name || 'Xtream' }).slice(0, CFG.MAX_M3U_PER_SOURCE), true);
-            }, function () { onDone([], false); });
+            function processLiveChunk(offset) {
+                var end = Math.min(res.live.length, offset + CHUNK_SIZE);
+                var i;
+                for (i = offset; i < end; i++) {
+                    var ch = res.live[i];
+                    var lCat = res.liveCats[String(ch.category_id)] || 'TV en Vivo';
+                    var lLang = detectXtreamLang(lCat + ' ' + (ch.name || ''));
+                    var liveUrl = base + '/live/' + user + '/' + pass + '/' + ch.stream_id + '.m3u8';
+                    items.push({
+                        id: 'xt_l_' + source.id + '_' + ch.stream_id,
+                        title: ch.name || ('Canal ' + ch.stream_id),
+                        url: liveUrl,
+                        mirrors: [liveUrl],
+                        logo: ch.stream_icon || '',
+                        poster: ch.stream_icon || '',
+                        tvgId: ch.epg_channel_id || '',
+                        group: lCat,
+                        language: lLang,
+                        sourceListName: source.name || 'Xtream',
+                        type: 'live',
+                        isLive: true
+                    });
+                }
+                if (end < res.live.length) {
+                    setTimeout(function () { processLiveChunk(end); }, 0);
+                } else {
+                    processVodChunk(0, []);
+                }
+            }
+
+            function processVodChunk(offset, vodItems) {
+                var end = Math.min(res.vod.length, offset + CHUNK_SIZE);
+                var i;
+                for (i = offset; i < end; i++) {
+                    var mv = res.vod[i];
+                    var ext = mv.container_extension || 'mp4';
+                    var catName = res.vodCats[String(mv.category_id)] || 'Peliculas';
+                    var vLang = detectXtreamLang(catName + ' ' + (mv.name || ''));
+                    var vUrl = base + '/movie/' + user + '/' + pass + '/' + mv.stream_id + '.' + ext;
+                    var vType = detectContentType(catName, '', mv.name, null) === 'anime' ? 'anime' : 'movies';
+                    vodItems.push({
+                        id: 'xt_v_' + source.id + '_' + mv.stream_id,
+                        title: mv.name || ('Pelicula ' + mv.stream_id),
+                        url: vUrl,
+                        mirrors: [vUrl],
+                        logo: mv.stream_icon || '',
+                        poster: mv.stream_icon || '',
+                        backdrop: mv.stream_icon || '',
+                        rating: mv.rating ? String(mv.rating) : '',
+                        year: extractYearFromTitle(mv.name, ''),
+                        addedTs: Number(mv.added || 0),
+                        group: catName,
+                        language: vLang,
+                        sourceListName: source.name || 'Xtream',
+                        xtreamVodId: String(mv.stream_id),
+                        xtreamSource: { server: base, user: trimStr(source.user), pass: trimStr(source.pass) },
+                        type: vType,
+                        isLive: false
+                    });
+                }
+                if (end < res.vod.length) {
+                    setTimeout(function () { processVodChunk(end, vodItems); }, 0);
+                } else {
+                    vodItems.sort(function (a, b) {
+                        var lr = xtreamLangRank(a.language) - xtreamLangRank(b.language);
+                        if (lr !== 0) { return lr; }
+                        return (b.addedTs || 0) - (a.addedTs || 0);
+                    });
+                    for (i = 0; i < vodItems.length; i++) { items.push(vodItems[i]); }
+                    processSeriesChunk(0, []);
+                }
+            }
+
+            function processSeriesChunk(offset, serItems) {
+                var end = Math.min(res.series.length, offset + CHUNK_SIZE);
+                var i;
+                for (i = offset; i < end; i++) {
+                    var sr = res.series[i];
+                    var sCat = res.serCats[String(sr.category_id)] || 'Series';
+                    var sLang = detectXtreamLang(sCat + ' ' + (sr.name || '') + ' ' + (sr.genre || ''));
+                    var isAnime = detectContentType(sCat + ' ' + (sr.genre || ''), '', sr.name, null) === 'anime';
+                    var isNovela = (!isAnime) && isNovelaCategory(sCat + ' ' + (sr.genre || ''), sr.name);
+                    var bd = '';
+                    if (sr.backdrop_path && Object.prototype.toString.call(sr.backdrop_path) === '[object Array]' && sr.backdrop_path.length > 0) {
+                        bd = sr.backdrop_path[0];
+                    } else if (typeof sr.backdrop_path === 'string') {
+                        bd = sr.backdrop_path;
+                    }
+                    serItems.push({
+                        id: 'xt_s_' + source.id + '_' + sr.series_id,
+                        title: sr.name || ('Serie ' + sr.series_id),
+                        poster: sr.cover || '',
+                        logo: sr.cover || '',
+                        backdrop: bd || sr.cover || '',
+                        description: sr.plot || '',
+                        year: extractYearFromTitle(sr.name, sr.releaseDate),
+                        rating: sr.rating ? String(sr.rating) : '',
+                        rawGenres: sr.genre ? String(sr.genre).split(/[,\/]+/) : [sCat],
+                        group: isNovela ? 'Novelas' : sCat,
+                        language: sLang,
+                        isNovela: isNovela,
+                        isShowGroup: true,
+                        isXtreamSeries: true,
+                        xtreamSeriesId: String(sr.series_id),
+                        xtreamSource: { server: base, user: trimStr(source.user), pass: trimStr(source.pass) },
+                        seasons: {},
+                        seasonNumbers: [],
+                        episodesCount: 0,
+                        addedTs: Number(sr.last_modified || 0),
+                        sourceListName: source.name || 'Xtream',
+                        type: isAnime ? 'anime' : 'series',
+                        isLive: false
+                    });
+                }
+                if (end < res.series.length) {
+                    setTimeout(function () { processSeriesChunk(end, serItems); }, 0);
+                } else {
+                    serItems.sort(function (a, b) {
+                        var lr = xtreamLangRank(a.language) - xtreamLangRank(b.language);
+                        if (lr !== 0) { return lr; }
+                        return (b.addedTs || 0) - (a.addedTs || 0);
+                    });
+                    for (i = 0; i < serItems.length; i++) { items.push(serItems[i]); }
+                    if (items.length > 0) { onDone(items, true); return; }
+                    var m3uUrl = base + '/get.php?username=' + user + '&password=' + pass + '&type=m3u_plus&output=m3u8';
+                    httpGet(m3uUrl, function (txt) {
+                        onDone(parseM3URaw(txt, { sourceName: source.name || 'Xtream' }).slice(0, MAX_CUSTOM_M3U_ITEMS), true);
+                    }, function () { onDone([], false); });
+                }
+            }
+
+            processLiveChunk(0);
         }
 
         httpGet(apiBase + '&action=get_live_categories', function (t) { res.liveCats = mapCats(t); doneOne(); }, doneOne);
         httpGet(apiBase + '&action=get_vod_categories', function (t) { res.vodCats = mapCats(t); doneOne(); }, doneOne);
+        httpGet(apiBase + '&action=get_series_categories', function (t) { res.serCats = mapCats(t); doneOne(); }, doneOne);
         httpGet(apiBase + '&action=get_live_streams', function (t) {
-            try { var a = JSON.parse(t); if (a && a.length) { res.live = a.slice(0, 300); } } catch (e) {}
+            try { var a = JSON.parse(t); if (a && a.length) { res.live = a.slice(0, MAX_XTREAM_LIVE); } } catch (e) {}
             doneOne();
         }, doneOne);
         httpGet(apiBase + '&action=get_vod_streams', function (t) {
-            try { var a = JSON.parse(t); if (a && a.length) { res.vod = a.slice(0, 250); } } catch (e) {}
+            try { var a = JSON.parse(t); if (a && a.length) { res.vod = a.slice(0, MAX_XTREAM_VOD); } } catch (e) {}
             doneOne();
         }, doneOne);
+        httpGet(apiBase + '&action=get_series', function (t) {
+            try { var a = JSON.parse(t); if (a && a.length) { res.series = a.slice(0, MAX_XTREAM_SERIES); } } catch (e) {}
+            doneOne();
+        }, doneOne);
+    }
+
+    function fetchXtreamSeriesInfo(item, onDone) {
+        if (!item || !item.xtreamSource || !item.xtreamSeriesId) {
+            if (onDone) { onDone(false, item); }
+            return;
+        }
+        var cacheKey = item.id;
+        if (xtreamSeriesInfoCache[cacheKey]) {
+            var cached = xtreamSeriesInfoCache[cacheKey];
+            item.seasons = cached.seasons;
+            item.seasonNumbers = cached.seasonNumbers;
+            item.episodesCount = cached.episodesCount;
+            if (cached.description && !item.description) { item.description = cached.description; }
+            if (cached.backdrop && !item.backdrop) { item.backdrop = cached.backdrop; }
+            if (onDone) { onDone(true, item); }
+            return;
+        }
+        var base = trimStr(item.xtreamSource.server).replace(/\/+$/, '');
+        var user = encodeURIComponent(trimStr(item.xtreamSource.user));
+        var pass = encodeURIComponent(trimStr(item.xtreamSource.pass));
+        var url = base + '/player_api.php?username=' + user + '&password=' + pass + '&action=get_series_info&series_id=' + encodeURIComponent(item.xtreamSeriesId);
+
+        httpGet(url, function (txt) {
+            try {
+                var data = JSON.parse(txt);
+                var info = (data && data.info) ? data.info : {};
+                var epsObj = (data && data.episodes) ? data.episodes : {};
+                var seasonsMap = {};
+                var seasonNums = [];
+                var totalEps = 0;
+                var sKey, list, i, ep, sNum, eNum, ext, epUrl;
+
+                for (sKey in epsObj) {
+                    if (!Object.prototype.hasOwnProperty.call(epsObj, sKey)) { continue; }
+                    list = epsObj[sKey];
+                    if (!list || !list.length) { continue; }
+                    sNum = parseInt(sKey, 10) || 1;
+                    seasonsMap[String(sNum)] = [];
+                    seasonNums.push(sNum);
+                    for (i = 0; i < list.length; i++) {
+                        ep = list[i];
+                        eNum = parseInt(ep.episode_num, 10) || (i + 1);
+                        ext = ep.container_extension || 'mp4';
+                        epUrl = base + '/series/' + user + '/' + pass + '/' + ep.id + '.' + ext;
+                        seasonsMap[String(sNum)].push({
+                            id: item.id + '_s' + sNum + 'e' + eNum,
+                            title: item.title + ' - T' + sNum + 'E' + eNum + (ep.title ? (' ' + ep.title) : ''),
+                            episodeTitle: ep.title || ('Episodio ' + eNum),
+                            seasonNumber: sNum,
+                            episodeNumber: eNum,
+                            duration: (ep.info && ep.info.duration) ? ep.info.duration : '',
+                            poster: (ep.info && ep.info.movie_image) ? ep.info.movie_image : (item.poster || ''),
+                            url: epUrl,
+                            mirrors: [epUrl],
+                            type: item.type || 'series',
+                            isLive: false,
+                            format: ext.toUpperCase()
+                        });
+                        totalEps++;
+                    }
+                    seasonsMap[String(sNum)].sort(function (a, b) { return a.episodeNumber - b.episodeNumber; });
+                }
+                seasonNums.sort(function (a, b) { return a - b; });
+
+                item.seasons = seasonsMap;
+                item.seasonNumbers = seasonNums;
+                item.episodesCount = totalEps;
+                if (info.plot) { item.description = info.plot; }
+                if (info.genre) { item.rawGenres = String(info.genre).split(/[,\/]+/); }
+                if (info.backdrop_path && info.backdrop_path.length) {
+                    item.backdrop = typeof info.backdrop_path === 'string' ? info.backdrop_path : info.backdrop_path[0];
+                }
+                if (totalEps > 0) {
+                    var firstSeason = seasonsMap[String(seasonNums[0])];
+                    if (firstSeason && firstSeason[0]) {
+                        item.url = firstSeason[0].url;
+                        item.mirrors = [firstSeason[0].url];
+                    }
+                }
+                xtreamSeriesInfoCache[cacheKey] = {
+                    seasons: seasonsMap,
+                    seasonNumbers: seasonNums,
+                    episodesCount: totalEps,
+                    description: item.description,
+                    backdrop: item.backdrop
+                };
+                if (onDone) { onDone(totalEps > 0, item); }
+            } catch (e) {
+                if (onDone) { onDone(false, item); }
+            }
+        }, function () {
+            if (onDone) { onDone(false, item); }
+        });
+    }
+
+    function fetchXtreamVodInfo(item, onDone) {
+        if (!item || !item.xtreamSource || !item.xtreamVodId) {
+            if (onDone) { onDone(false, item); }
+            return;
+        }
+        if (xtreamVodInfoCache[item.id]) {
+            var c = xtreamVodInfoCache[item.id];
+            if (c.description) { item.description = c.description; }
+            if (c.backdrop) { item.backdrop = c.backdrop; }
+            if (c.year) { item.year = c.year; }
+            if (onDone) { onDone(true, item); }
+            return;
+        }
+        var base = trimStr(item.xtreamSource.server).replace(/\/+$/, '');
+        var user = encodeURIComponent(trimStr(item.xtreamSource.user));
+        var pass = encodeURIComponent(trimStr(item.xtreamSource.pass));
+        var url = base + '/player_api.php?username=' + user + '&password=' + pass + '&action=get_vod_info&vod_id=' + encodeURIComponent(item.xtreamVodId);
+        httpGet(url, function (txt) {
+            try {
+                var data = JSON.parse(txt);
+                var info = (data && data.info) ? data.info : {};
+                if (info.plot || info.description) { item.description = info.plot || info.description; }
+                if (info.genre) { item.rawGenres = String(info.genre).split(/[,\/]+/); }
+                if (info.releasedate) { item.year = extractYearFromTitle(item.title, info.releasedate); }
+                if (info.backdrop_path && info.backdrop_path.length) {
+                    item.backdrop = typeof info.backdrop_path === 'string' ? info.backdrop_path : info.backdrop_path[0];
+                }
+                xtreamVodInfoCache[item.id] = {
+                    description: item.description || '',
+                    backdrop: item.backdrop || '',
+                    year: item.year || ''
+                };
+                if (onDone) { onDone(true, item); }
+            } catch (e) {
+                if (onDone) { onDone(false, item); }
+            }
+        }, function () {
+            if (onDone) { onDone(false, item); }
+        });
     }
 
     function fetchJellyfinSource(source, onDone) {
@@ -1798,7 +2159,10 @@
         getCachedPublicTab: function (tabId) { return publicTabCache[tabId] || null; },
         clearPublicCache: function () { publicTabCache = {}; publicTabOrder = []; hub247Cache = null; },
         getOfflineFallbackCatalog: getOfflineFallbackCatalog,
-        buildCatalog: buildCatalog
+        buildCatalog: buildCatalog,
+        testXtreamAccount: testXtreamAccount,
+        fetchXtreamSeriesInfo: fetchXtreamSeriesInfo,
+        fetchXtreamVodInfo: fetchXtreamVodInfo
     };
 
     window.TizenStream.EPG = {
