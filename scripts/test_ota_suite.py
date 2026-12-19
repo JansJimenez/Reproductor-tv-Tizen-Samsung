@@ -384,7 +384,7 @@ def run_ota_tests():
                 k = (s, (ch.get("countryCode") or "INT").upper())
                 assert k not in seen_ch, f"Canal duplicado detectado: {ch.get('title')}"
                 seen_ch.add(k)
-            assert len(auto.get("movies", [])) >= 190 and len(auto.get("series", [])) >= 65
+            assert len(auto.get("movies", [])) >= 90 and len(auto.get("series", [])) >= 65
             print(f"[PASS] OTA-14. Catalogo autonomo ampliado y 0 duplicados OK (ch={len(seen_ch)}, mov={len(auto['movies'])}, ser={len(auto['series'])}, anime={len(auto['anime'])})")
             passed += 1
 

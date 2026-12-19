@@ -79,6 +79,13 @@ def cleanup_expired_jobs() -> int:
     return removed
 
 
+def safe_log_line(text: str) -> str:
+    """Sanitiza lineas de diagnostico FFmpeg para no exponer URLs ni tokens."""
+    s = re.sub(r"https?://\S+", "[url]", str(text or ""), flags=re.I)
+    s = re.sub(r"[A-Za-z0-9+/=_-]{28,}", "[token]", s)
+    return s[:150]
+
+
 def get_capabilities() -> Dict[str, Any]:
     cleanup_expired_jobs()
     ff = find_ffmpeg()
@@ -90,7 +97,7 @@ def get_capabilities() -> Dict[str, Any]:
         "active_jobs": active,
         "free_slots": max(0, MAX_CONCURRENT_JOBS - active),
         "supported_input_formats": ["HLS", "DASH", "MP4", "MPEG-TS", "MKV"],
-        "supported_modes": ["copy", "transcode_h264"],
+        "supported_modes": ["copy", "transcode_h264", "fluido_720p"],
         "target_profile": "Samsung UN50MU6103 (Tizen 3.0 AVPlay: H.264 High@4.1 + AAC-LC HLS)",
     }
 
@@ -112,7 +119,7 @@ def start_remux_job(
     if ssrf_validator is not None and not ssrf_validator(url):
         return {"ok": False, "status_code": 403, "error": "URL bloqueada por proteccion SSRF."}
 
-    norm_mode = "transcode_h264" if mode == "transcode_h264" else "copy"
+    norm_mode = mode if mode in ("transcode_h264", "fluido_720p") else "copy"
 
     with _JOBS_LOCK:
         if len(_JOBS) >= MAX_CONCURRENT_JOBS:
@@ -132,26 +139,56 @@ def start_remux_job(
             ff,
             "-hide_banner",
             "-loglevel", "error",
+            "-nostdin",
+            "-probesize", "1024K",
+            "-analyzeduration", "1000000",
+            "-rw_timeout", "15000000",
             "-reconnect", "1",
             "-reconnect_streamed", "1",
             "-reconnect_delay_max", "4",
             "-i", url,
         ]
-        if norm_mode == "transcode_h264":
+        if norm_mode == "fluido_720p":
+            cmd += [
+                "-vf", "scale=-2:min(720\\,ih)",
+                "-c:v", "libx264",
+                "-preset", "ultrafast",
+                "-profile:v", "high",
+                "-level", "4.1",
+                "-pix_fmt", "yuv420p",
+                "-maxrate", "2500k",
+                "-bufsize", "5000k",
+                "-af", "aresample=async=1",
+                "-c:a", "aac",
+                "-b:a", "128k",
+                "-ar", "48000",
+                "-ac", "2",
+            ]
+        elif norm_mode == "transcode_h264":
             cmd += [
                 "-c:v", "libx264",
                 "-preset", "veryfast",
                 "-profile:v", "high",
                 "-level", "4.1",
                 "-pix_fmt", "yuv420p",
+                "-af", "aresample=async=1",
                 "-c:a", "aac",
-                "-b:a", "128k",
+                "-b:a", "160k",
+                "-ar", "48000",
                 "-ac", "2",
             ]
         else:
-            cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ac", "2"]
+            cmd += [
+                "-c:v", "copy",
+                "-af", "aresample=async=1",
+                "-c:a", "aac",
+                "-b:a", "160k",
+                "-ar", "48000",
+                "-ac", "2",
+            ]
 
         cmd += [
+            "-flush_packets", "1",
             "-f", "hls",
             "-hls_time", "4",
             "-hls_list_size", "6",

@@ -18,15 +18,60 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from backend import channels_247, curated_series, database as db, dragon_ball_collection, tmdb_matcher  # noqa: E402
+from backend import channels_247, classification_engine, curated_series, database as db, dragon_ball_collection, tmdb_matcher  # noqa: E402
 
 
 async def _run() -> None:
     db.init_db()
     payload = db.export_autonomous_catalog(max_channels=2200, max_movies=400, max_series=300)
-    payload["version"] = "10.0.0"
+    payload["version"] = "10.3.7"
     payload["spanish_only"] = True
     payload["playable_only_main"] = True
+
+    # Separar estrictamente cualquier contenido explicito +18 fuera de Inicio/Peliculas/Series/Anime/Canales
+    adult18 = []
+    clean_channels = []
+    for ch in (payload.get("channels") or []):
+        if classification_engine.is_explicit_adult(ch.get("title", ""), ch.get("liveCategory", "")):
+            ch["isAdult"] = True
+            ch["category"] = "+18"
+            adult18.append(ch)
+        else:
+            clean_channels.append(ch)
+    payload["channels"] = clean_channels
+
+    clean_movies = []
+    for mv in (payload.get("movies") or []):
+        if classification_engine.is_explicit_adult(mv.get("title", ""), mv.get("category", ""), mv.get("description", "")):
+            mv["isAdult"] = True
+            mv["category"] = "+18"
+            adult18.append(mv)
+        else:
+            mv["category"] = classification_engine.classify_movie_genre(
+                mv.get("title", ""), mv.get("category", ""), mv.get("description", ""), mv.get("year"), mv.get("rating", 0)
+            )
+            clean_movies.append(mv)
+    payload["movies"] = clean_movies
+
+    clean_series = []
+    clean_anime = []
+    for key_s in ("series", "anime"):
+        for sr in (payload.get(key_s) or []):
+            if classification_engine.is_explicit_adult(sr.get("title", ""), sr.get("category", ""), sr.get("description", "")):
+                sr["isAdult"] = True
+                sr["category"] = "+18"
+                adult18.append(sr)
+            else:
+                nov_org = classification_engine.detect_novela_origin(sr.get("title", ""), sr.get("category", ""), sr.get("description", ""))
+                if nov_org:
+                    sr["novelaOrigin"] = nov_org
+                if key_s == "anime":
+                    clean_anime.append(sr)
+                else:
+                    clean_series.append(sr)
+    payload["series"] = clean_series
+    payload["anime"] = clean_anime
+    payload["adult18"] = adult18
 
     # Seccion exclusiva 24/7 (oficiales en espanol + canales virtuales continuos reales)
     hub_247 = channels_247.build_247_hub()

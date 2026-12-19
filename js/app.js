@@ -63,6 +63,10 @@
         previousSection: 'home',
         activeGroup: 'ALL',
         activeVodLang: 'Todos',
+        movieSort: 'popularidad',
+        novelaOrigin: 'Todas',
+        adult18Items: [],
+        adultPinUnlocked: false,
         visibleCount: CFG.PAGE_SIZE,
         activeSeason: 1,
         settingsTab: 'public',
@@ -144,7 +148,7 @@
         var chs = data.channels || [];
         for (i = 0; i < chs.length; i++) {
             var c = chs[i];
-            if (c && c.url && c.enabled !== 0 && c.enabled !== false && !c.disabled && !disabledMap[String(c.id || '')]) {
+            if (c && c.url && c.enabled !== 0 && c.enabled !== false && !c.disabled && !c.isAdult && !disabledMap[String(c.id || '')]) {
                 rawItems.push({
                     id: c.id,
                     title: c.title,
@@ -166,7 +170,7 @@
         var mvs = data.movies || [];
         for (j = 0; j < mvs.length; j++) {
             var m = mvs[j];
-            if (m && m.mirrors && m.mirrors.length && m.enabled !== 0 && m.enabled !== false && !m.disabled && !disabledMap[String(m.id || '')]) {
+            if (m && m.mirrors && m.mirrors.length && m.enabled !== 0 && m.enabled !== false && !m.disabled && !m.isAdult && !disabledMap[String(m.id || '')]) {
                 rawItems.push({
                     id: m.id,
                     tmdbId: m.tmdb_id || null,
@@ -193,7 +197,7 @@
             sTargetType = (sTypeIdx === 0) ? 'series' : 'anime';
             for (k = 0; k < sList.length; k++) {
                 var sr = sList[k];
-                if (!sr || !sr.seasons || !sr.seasons.length || sr.enabled === 0 || sr.enabled === false || sr.disabled || disabledMap[String(sr.id || '')]) { continue; }
+                if (!sr || !sr.seasons || !sr.seasons.length || sr.enabled === 0 || sr.enabled === false || sr.disabled || sr.isAdult || disabledMap[String(sr.id || '')]) { continue; }
                 for (sIdx = 0; sIdx < sr.seasons.length; sIdx++) {
                     var sea = sr.seasons[sIdx];
                     var sNum = parseInt(sea.season, 10) || (sIdx + 1);
@@ -239,6 +243,34 @@
         if (data.dragonBallUniverse) {
             state.dragonBallSeries = data.dragonBallUniverse.series || [];
             state.dragonBallMovies = data.dragonBallUniverse.movies || [];
+        }
+        if (data.adult18 && data.adult18.length) {
+            var aList = [];
+            var aiIdx;
+            for (aiIdx = 0; aiIdx < data.adult18.length; aiIdx++) {
+                var aRaw = data.adult18[aiIdx];
+                if (!aRaw) { continue; }
+                var aUrl = aRaw.url || (aRaw.mirrors && aRaw.mirrors[0] && (aRaw.mirrors[0].url || aRaw.mirrors[0])) || '';
+                if (!aUrl) { continue; }
+                aList.push({
+                    id: aRaw.id || ('adult_' + aiIdx),
+                    title: aRaw.title || 'Contenido +18',
+                    year: aRaw.year || '',
+                    poster: aRaw.poster || aRaw.logo || '',
+                    backdrop: aRaw.backdrop || aRaw.poster || '',
+                    description: aRaw.description || 'Contenido exclusivamente para adultos (+18).',
+                    group: '+18',
+                    language: aRaw.language || 'Espanol',
+                    url: aUrl,
+                    mirrors: [aUrl],
+                    mirrorObjects: aRaw.mirrors || [],
+                    type: aRaw.isLive ? 'live' : 'movies',
+                    isLive: !!aRaw.isLive,
+                    isAdult: true,
+                    isPlayable: true
+                });
+            }
+            state.adult18Items = aList;
         }
         if (data.tmdbHighlights && data.tmdbHighlights.ok) {
             state.tmdbHighlights = data.tmdbHighlights;
@@ -500,6 +532,22 @@
         }
     }
 
+    function isAdultHiddenItem(item) {
+        if (state.adultPinUnlocked || !item) { return false; }
+        return !!(item.isAdult || String(item.group || '') === '+18' || String(item.category || '') === '+18');
+    }
+
+    function filterAdultSafeList(list) {
+        if (!list || !list.length) { return []; }
+        if (state.adultPinUnlocked) { return list; }
+        var out = [];
+        var i;
+        for (i = 0; i < list.length; i++) {
+            if (list[i] && !isAdultHiddenItem(list[i])) { out.push(list[i]); }
+        }
+        return out;
+    }
+
     function getFavoriteItems() {
         var out = [];
         var seen = {};
@@ -507,7 +555,7 @@
         for (k in state.favorites) {
             if (Object.prototype.hasOwnProperty.call(state.favorites, k) && state.favorites[k]) {
                 var it = state.itemsById[k];
-                if (it && !seen[it.id]) {
+                if (it && !seen[it.id] && !isAdultHiddenItem(it)) {
                     seen[it.id] = true;
                     out.push(it);
                 }
@@ -1250,7 +1298,7 @@
         var out = [];
         var i;
         for (i = 0; i < pool.length && out.length < 12; i++) {
-            if (pool[i].id !== item.id) { out.push(pool[i]); }
+            if (pool[i].id !== item.id && !isAdultHiddenItem(pool[i])) { out.push(pool[i]); }
         }
         return out;
     }
@@ -1304,7 +1352,7 @@
         for (k in state.itemsById) {
             if (Object.prototype.hasOwnProperty.call(state.itemsById, k)) {
                 var it = state.itemsById[k];
-                if (it && !seen[it.id]) {
+                if (it && !seen[it.id] && !isAdultHiddenItem(it)) {
                     seen[it.id] = true;
                     pool.push(it);
                 }
@@ -1510,16 +1558,65 @@
         return out;
     }
 
+    function syncAdultSidebarVisibility() {
+        var btn = document.getElementById('nav-adult18-btn');
+        if (!btn) { return; }
+        var show = !!(state.settings && state.settings.adultSectionVisible);
+        if (show) {
+            btn.className = btn.className.replace(/\bhidden\b/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+        } else if (btn.className.indexOf('hidden') === -1) {
+            btn.className += ' hidden';
+        }
+    }
+
+    function sortMovieList(list, sortKey) {
+        var arr = (list || []).slice(0);
+        if (sortKey === 'anio') {
+            arr.sort(function (a, b) {
+                return (parseInt(String(b.year || '0').substring(0, 4), 10) || 0) - (parseInt(String(a.year || '0').substring(0, 4), 10) || 0);
+            });
+        } else if (sortKey === 'titulo') {
+            arr.sort(function (a, b) {
+                return String(a.title || '').toLowerCase().localeCompare(String(b.title || '').toLowerCase());
+            });
+        } else if (sortKey === 'recientes') {
+            arr.reverse();
+        } else {
+            arr.sort(function (a, b) {
+                return (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0);
+            });
+        }
+        return arr;
+    }
+
+    function getNovelasByOrigin(origin) {
+        var allS = (state.catalog && state.catalog.series) ? state.catalog.series : [];
+        var out = [];
+        var i;
+        for (i = 0; i < allS.length; i++) {
+            var it = allS[i];
+            if (!it || it.isLive || it.isAdult) { continue; }
+            var gTxt = String(it.group || '') + ' ' + String(it.novelaOrigin || '');
+            if (gTxt.toLowerCase().indexOf('novela') === -1 && !it.novelaOrigin) { continue; }
+            if (origin === 'Todas' || gTxt.toLowerCase().indexOf(String(origin).toLowerCase()) !== -1) {
+                out.push(it);
+            }
+        }
+        return out;
+    }
+
     function renderVodSection(focusTabChip, focusCardIdx) {
         var sec = state.currentSection;
+        var displayItems = (sec === 'movies') ? sortMovieList(state.vodItems, state.movieSort || 'popularidad') : state.vodItems;
         UI.renderVodGridView({
             type: sec,
             title: getVodSectionTitle(sec),
-            items: state.vodItems,
+            items: displayItems,
             availableTabs: getNonEmptyVodTabs(sec),
             activeTab: state.vodTab,
             activeLang: state.activeVodLang,
             activeYear: state.activeVodYear,
+            activeSort: state.movieSort || 'popularidad',
             onlyPlayable: state.vodTab !== 'upcoming',
             favs: state.favorites,
             visibleLimit: state.visibleCount,
@@ -1878,7 +1975,7 @@
                 anime: state.catalog.anime
             };
             var homeExtras = buildHomeExtras();
-            UI.renderHome(filteredHomeCatalog, state.favorites, Store.getContinueWatchingList(), hero, Store.getHistoryList(), homeExtras);
+            UI.renderHome(filteredHomeCatalog, state.favorites, filterAdultSafeList(Store.getContinueWatchingList()), hero, filterAdultSafeList(Store.getHistoryList()), homeExtras);
             startHeroRotation();
         } else {
             stopHeroRotation();
@@ -1891,12 +1988,26 @@
                 if (keepSidebar) { Remote.focusSidebar(); }
                 return;
             } else if (sec === 'peruvian_series') {
+                // Exclusivamente series, novelas y producciones peruanas autenticas (nunca canales TV en vivo ni 24/7)
                 var peList = filterOnlyPlayable(buildCuratedSeriesCards(state.peruvianSeries || [], 'Series Peruanas'));
-                if (peList.length === 0 && state.catalog && state.catalog.countries && state.catalog.countries.PE) {
-                    peList = filterHealthyChannels(state.catalog.countries.PE);
+                var peFiltered = [];
+                var pei;
+                for (pei = 0; pei < peList.length; pei++) {
+                    if (peList[pei] && !peList[pei].isLive && !peList[pei].isAdult) {
+                        peFiltered.push(peList[pei]);
+                    }
                 }
-                registerItems(peList);
-                UI.renderSimpleCollectionView('peruvian_series', 'Series y TV peruana', peList, state.favorites, state.visibleCount, false, false);
+                registerItems(peFiltered);
+                UI.renderSimpleCollectionView('peruvian_series', 'Series peruanas', peFiltered, state.favorites, state.visibleCount, false, false);
+            } else if (sec === 'novelas') {
+                var novList = getNovelasByOrigin(state.novelaOrigin || 'Todas');
+                registerItems(novList);
+                UI.renderNovelasView(state.novelaOrigin || 'Todas', novList, state.favorites, state.visibleCount);
+            } else if (sec === 'adult18') {
+                if (state.adultPinUnlocked) {
+                    registerItems(state.adult18Items || []);
+                }
+                UI.renderAdult18View(state.adultPinUnlocked, state.adult18Items || [], state.favorites, state.visibleCount);
             } else if (sec === 'sports') {
                 renderSportsSection(false);
                 if (typeof focusCardIndex === 'number') {
@@ -1920,11 +2031,11 @@
             } else if (sec === 'kids') {
                 UI.renderSimpleCollectionView('kids', 'Infantil', state.kidsItems, state.favorites, state.visibleCount, false, state.kidsLoading);
             } else if (sec === 'continue') {
-                var cList = Store.getContinueWatchingList();
+                var cList = filterAdultSafeList(Store.getContinueWatchingList());
                 registerItems(cList);
                 UI.renderSimpleCollectionView('continue', 'Continuar viendo', cList, state.favorites, state.visibleCount, true, false);
             } else if (sec === 'history') {
-                var hList = Store.getHistoryList();
+                var hList = filterAdultSafeList(Store.getHistoryList());
                 registerItems(hList);
                 UI.renderSimpleCollectionView('history', 'Historial de reproduccion', hList, state.favorites, state.visibleCount, false, false);
             } else if (sec === 'search') {
@@ -1934,6 +2045,7 @@
             } else if (sec === 'favorites') {
                 UI.renderFavoritesView(getFavoriteItems(), state.favorites, state.visibleCount);
             } else if (sec === 'settings') {
+                state.settings = Store.getSettings();
                 UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus, state.diagInfo);
             } else if (sec === 'details' && state.currentDetailItem) {
                 var prog = Store.getProgressFor(state.currentDetailItem.id);
@@ -3180,11 +3292,78 @@
             return;
         }
 
+        if (action === 'movie-sort') {
+            state.movieSort = el.getAttribute('data-sort') || 'popularidad';
+            renderVodSection(false);
+            Remote.focus(document.querySelector('#view-container [data-action="movie-sort"][data-sort="' + state.movieSort + '"]'));
+            return;
+        }
+
+        if (action === 'novela-origin') {
+            state.novelaOrigin = el.getAttribute('data-origin') || 'Todas';
+            rerenderView(false);
+            Remote.focus(document.querySelector('#view-container [data-action="novela-origin"][data-origin="' + state.novelaOrigin + '"]'));
+            return;
+        }
+
+        if (action === 'toggle-adult18-visibility') {
+            var pinInp = document.getElementById('cfg-adult18-pin');
+            var enteredPin = pinInp ? trimStr(pinInp.value) : '';
+            var expectedPin = (state.settings && state.settings.parentalPin) ? String(state.settings.parentalPin) : '0000';
+            if (!state.settings.adultSectionVisible && enteredPin !== expectedPin) {
+                UI.showToast('PIN parental incorrecto (predeterminado: 0000).');
+                return;
+            }
+            state.settings.adultSectionVisible = !state.settings.adultSectionVisible;
+            if (!state.settings.adultSectionVisible) { state.adultPinUnlocked = false; }
+            Store.saveSettings(state.settings);
+            syncAdultSidebarVisibility();
+            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus, state.diagInfo);
+            UI.showToast(state.settings.adultSectionVisible ? 'Seccion +18 habilitada en el menu lateral (protegida por PIN).' : 'Seccion +18 ocultada.');
+            return;
+        }
+
+        if (action === 'unlock-adult18-pin') {
+            var aPinEl = document.getElementById('adult18-pin-input');
+            var aPin = aPinEl ? trimStr(aPinEl.value) : '';
+            var validPin = (state.settings && state.settings.parentalPin) ? String(state.settings.parentalPin) : '0000';
+            if (aPin !== validPin) {
+                UI.showToast('PIN incorrecto. Acceso denegado.');
+                return;
+            }
+            state.adultPinUnlocked = true;
+            rerenderView(false);
+            UI.showToast('Acceso +18 desbloqueado para esta sesion.');
+            return;
+        }
+
+        if (action === 'lock-adult18') {
+            state.adultPinUnlocked = false;
+            rerenderView(false);
+            UI.showToast('Seccion +18 bloqueada.');
+            return;
+        }
+
+        if (action === 'set-playback-mode') {
+            var newPm = el.getAttribute('data-mode') === 'fluido' ? 'fluido' : 'normal';
+            state.settings.playbackMode = newPm;
+            Store.saveSettings(state.settings);
+            if (typeof Player.setPlaybackMode === 'function') { Player.setPlaybackMode(newPm); }
+            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus, state.diagInfo);
+            Remote.focus(document.querySelector('#view-container [data-action="set-playback-mode"][data-mode="' + newPm + '"]'));
+            UI.showToast(newPm === 'fluido' ? 'Modo Fluido activado (720p · bajo RAM)' : 'Modo Normal activado');
+            return;
+        }
+
         if (action === 'set-preferred-quality') {
             var qVal = el.getAttribute('data-quality') || 'auto';
             state.settings.preferredQuality = (qVal === 'max' || qVal === '720' || qVal === '480') ? qVal : 'auto';
             Store.saveSettings(state.settings);
             Player.setPreferredQuality(state.settings.preferredQuality);
+        if (typeof Player.setPlaybackMode === 'function') {
+            Player.setPlaybackMode(state.settings.playbackMode || 'normal');
+        }
+        syncAdultSidebarVisibility();
             UI.showToast('Calidad preferida: ' + (qVal === 'max' ? 'Maxima' : (qVal === 'auto' ? 'Auto' : qVal + 'p')));
             UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'meta', state.resolverStatus);
             Remote.focus(document.querySelector('#view-container [data-quality="' + state.settings.preferredQuality + '"]') || document.querySelector('#view-container .focusable'));
@@ -3309,6 +3488,10 @@
         EPG.setTimezone(state.settings.timezone || CFG.DEFAULT_TIMEZONE || 'America/Lima');
         Player.setPreferredLanguage(state.settings.preferredLang);
         Player.setPreferredQuality(state.settings.preferredQuality);
+        if (typeof Player.setPlaybackMode === 'function') {
+            Player.setPlaybackMode(state.settings.playbackMode || 'normal');
+        }
+        syncAdultSidebarVisibility();
         Player.setResolverUrl(state.settings.resolverUrl);
 
         applyViewportScale();

@@ -148,6 +148,10 @@
                             <span class="osd-icon">HD</span>
                             <span class="osd-label" id="osd-quality-label">Calidad: Auto</span>
                         </button>
+                        <button class="osd-btn focusable" id="osd-mode-btn" data-zone="player" data-action="playback-mode">
+                            <span class="osd-icon">&#9889;</span>
+                            <span class="osd-label" id="osd-mode-label">Modo: Normal</span>
+                        </button>
                         <button class="osd-btn focusable" id="osd-tracks-btn" data-zone="player" data-action="tracks">
                             <span class="osd-icon">&#9835;</span>
                             <span class="osd-label">Idioma</span>
@@ -223,14 +227,6 @@
                         <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>
                         <span class="nav-label">Buscar</span>
                     </button>
-                    <button class="nav-item focusable" data-zone="sidebar" data-section="live">
-                        <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="13" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></span>
-                        <span class="nav-label">TV en vivo</span>
-                    </button>
-                    <button class="nav-item focusable" data-zone="sidebar" data-section="channels247">
-                        <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
-                        <span class="nav-label">24/7</span>
-                    </button>
                     <button class="nav-item focusable" data-zone="sidebar" data-section="movies">
                         <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg></span>
                         <span class="nav-label">Peliculas</span>
@@ -247,9 +243,29 @@
                         <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/></svg></span>
                         <span class="nav-label">Anime</span>
                     </button>
+                    <button class="nav-item focusable" data-zone="sidebar" data-section="novelas">
+                        <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                        <span class="nav-label">Novelas</span>
+                    </button>
                     <button class="nav-item focusable" data-zone="sidebar" data-section="kids">
                         <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg></span>
                         <span class="nav-label">Infantil</span>
+                    </button>
+                    <button class="nav-item focusable" data-zone="sidebar" data-section="live">
+                        <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="13" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></span>
+                        <span class="nav-label">TV en vivo</span>
+                    </button>
+                    <button class="nav-item focusable" data-zone="sidebar" data-section="sports">
+                        <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/></svg></span>
+                        <span class="nav-label">Deportes</span>
+                    </button>
+                    <button class="nav-item focusable" data-zone="sidebar" data-section="channels247">
+                        <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
+                        <span class="nav-label">24/7</span>
+                    </button>
+                    <button class="nav-item focusable hidden" id="nav-adult18-btn" data-zone="sidebar" data-section="adult18">
+                        <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                        <span class="nav-label">+18</span>
                     </button>
                     <button class="nav-item focusable" data-zone="sidebar" data-section="favorites">
                         <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.5l8.8-8.5a5.2 5.2 0 0 0 0-7.4z"/></svg></span>
