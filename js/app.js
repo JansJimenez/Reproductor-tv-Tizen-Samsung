@@ -3180,11 +3180,25 @@
             return;
         }
 
+        if (action === 'set-playback-mode') {
+            var newPm = el.getAttribute('data-mode') === 'fluido' ? 'fluido' : 'normal';
+            state.settings.playbackMode = newPm;
+            Store.saveSettings(state.settings);
+            if (typeof Player.setPlaybackMode === 'function') { Player.setPlaybackMode(newPm); }
+            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus, state.diagInfo);
+            Remote.focus(document.querySelector('#view-container [data-action="set-playback-mode"][data-mode="' + newPm + '"]'));
+            UI.showToast(newPm === 'fluido' ? 'Modo Fluido activado (720p · bajo RAM)' : 'Modo Normal activado');
+            return;
+        }
+
         if (action === 'set-preferred-quality') {
             var qVal = el.getAttribute('data-quality') || 'auto';
             state.settings.preferredQuality = (qVal === 'max' || qVal === '720' || qVal === '480') ? qVal : 'auto';
             Store.saveSettings(state.settings);
             Player.setPreferredQuality(state.settings.preferredQuality);
+        if (typeof Player.setPlaybackMode === 'function') {
+            Player.setPlaybackMode(state.settings.playbackMode || 'normal');
+        }
             UI.showToast('Calidad preferida: ' + (qVal === 'max' ? 'Maxima' : (qVal === 'auto' ? 'Auto' : qVal + 'p')));
             UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'meta', state.resolverStatus);
             Remote.focus(document.querySelector('#view-container [data-quality="' + state.settings.preferredQuality + '"]') || document.querySelector('#view-container .focusable'));
@@ -3309,6 +3323,9 @@
         EPG.setTimezone(state.settings.timezone || CFG.DEFAULT_TIMEZONE || 'America/Lima');
         Player.setPreferredLanguage(state.settings.preferredLang);
         Player.setPreferredQuality(state.settings.preferredQuality);
+        if (typeof Player.setPlaybackMode === 'function') {
+            Player.setPlaybackMode(state.settings.playbackMode || 'normal');
+        }
         Player.setResolverUrl(state.settings.resolverUrl);
 
         applyViewportScale();

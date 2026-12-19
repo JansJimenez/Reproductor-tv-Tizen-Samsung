@@ -22,6 +22,7 @@ try:
     from backend.adapters.nasa_adapter import NasaAdapter
     from backend.adapters.peertube_adapter import PeerTubeAdapter
     from backend.adapters.sepiasearch_adapter import SepiaSearchAdapter
+    from backend.adapters.xuper_portal_adapter import XuperPortalAdapter
 except ImportError:
     from adapters.archive_adapter import ArchiveAdapter  # type: ignore
     from adapters.base import ProviderAdapter  # type: ignore
@@ -37,6 +38,7 @@ except ImportError:
     from adapters.nasa_adapter import NasaAdapter  # type: ignore
     from adapters.peertube_adapter import PeerTubeAdapter  # type: ignore
     from adapters.sepiasearch_adapter import SepiaSearchAdapter  # type: ignore
+    from adapters.xuper_portal_adapter import XuperPortalAdapter  # type: ignore
 
 _ADAPTERS: Dict[str, ProviderAdapter] = {
     "m3u": M3uAdapter(),
@@ -52,6 +54,7 @@ _ADAPTERS: Dict[str, ProviderAdapter] = {
     "xtream_api": XtreamAdapter(),
     "m3u_vod": M3uVodAdapter(),
     "json_catalog": JsonCatalogAdapter(),
+    "xuper_portal": XuperPortalAdapter(),
 }
 
 

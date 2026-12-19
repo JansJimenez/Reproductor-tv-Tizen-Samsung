@@ -281,6 +281,7 @@
             preferredLang: 'es-MX',
             tmdbLang: 'es-MX',
             preferredQuality: 'auto', // 'max' | 'auto' | '720' | '480'
+            playbackMode: 'normal', // 'normal' | 'fluido' (bajo consumo RAM / estabilidad 2017)
             timezone: CFG.DEFAULT_TIMEZONE || 'America/Lima',
             autoRefreshMinutes: 60,
             autoCheckChannels: false
@@ -352,6 +353,7 @@
             preferredLang: lang,
             tmdbLang: lang,
             preferredQuality: qual,
+            playbackMode: saved.playbackMode === 'fluido' ? 'fluido' : 'normal',
             timezone: saved.timezone || CFG.DEFAULT_TIMEZONE || 'America/Lima',
             autoRefreshMinutes: typeof saved.autoRefreshMinutes === 'number' ? saved.autoRefreshMinutes : 60,
             autoCheckChannels: typeof saved.autoCheckChannels === 'boolean' ? saved.autoCheckChannels : false

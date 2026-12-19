@@ -55,6 +55,9 @@
         activeQualityLabel: 'Auto',
         preferredLang: 'es-MX',
         preferredQuality: 'auto', // 'max' | 'auto' | '720' | '480'
+        playbackMode: 'normal', // 'normal' | 'fluido'
+        audioNoVideoTicks: 0,
+        freezeRecoveryCount: 0,
         callbacks: {
             onClose: null,
             onToggleFavorite: null,
@@ -772,7 +775,40 @@
         return { height: 360, shortLabel: '360p', resStr: '640X360', label: '360p (' + mbps + ')' };
     }
 
+    function updatePlaybackModeLabel() {
+        var lbl = el('osd-mode-label');
+        if (lbl) {
+            lbl.textContent = (state.playbackMode === 'fluido') ? 'Modo: Fluido' : 'Modo: Normal';
+        }
+    }
+
+    function setPlaybackMode(mode, applyNow) {
+        state.playbackMode = (mode === 'fluido') ? 'fluido' : 'normal';
+        updatePlaybackModeLabel();
+        if (window.TizenStream.Storage && typeof window.TizenStream.Storage.getSettings === 'function') {
+            var st = window.TizenStream.Storage.getSettings();
+            if (st && st.playbackMode !== state.playbackMode) {
+                st.playbackMode = state.playbackMode;
+                window.TizenStream.Storage.saveSettings(st);
+            }
+        }
+        if (applyNow && state.active && state.currentItem) {
+            var resumePos = state.currentItem.isLive ? 0 : (state.currentTimeMs || state.resumeMs || 0);
+            state.resumeMs = resumePos;
+            var curUrl = state.mirrors[state.mirrorIndex] || state.currentMirrorRawUrl;
+            if (window.TizenStream.UI && typeof window.TizenStream.UI.showToast === 'function') {
+                window.TizenStream.UI.showToast(state.playbackMode === 'fluido'
+                    ? 'Modo Fluido activado (720p max · buffer optimizado)'
+                    : 'Modo Normal activado (calidad adaptativa)');
+            }
+            if (curUrl) { resolveAndPlayUrl(curUrl, true); }
+        }
+    }
+
     function getAvPlayAdaptiveString(mode, levelObj) {
+        if (state.playbackMode === 'fluido' && !levelObj) {
+            return 'FIXED_MAX_RESOLUTION=1280X720|STARTBITRATE=LOWEST';
+        }
         if (mode === 'auto') {
             return 'STARTBITRATE=AVERAGE';
         }
@@ -1194,8 +1230,8 @@
             window.webapis.avplay.open(url);
             window.webapis.avplay.setDisplayRect(0, 0, 1920, 1080);
             try { window.webapis.avplay.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e1) { }
-            try { window.webapis.avplay.setTimeoutForBuffering(6); } catch (e2) { }
-            try { window.webapis.avplay.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 3); } catch (e2b) { }
+            try { window.webapis.avplay.setTimeoutForBuffering(state.playbackMode === 'fluido' ? 10 : 6); } catch (e2) { }
+            try { window.webapis.avplay.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', state.playbackMode === 'fluido' ? 5 : 3); } catch (e2b) { }
             try { window.webapis.avplay.setStreamingProperty('ADAPTIVE_INFO', getAvPlayAdaptiveString(state.preferredQuality || 'auto', null)); } catch (e3) { }
 
             window.webapis.avplay.setListener({
@@ -1682,7 +1718,35 @@
             state.stallTimer = null;
         }
         state.stallTicks = 0;
+        state.audioNoVideoTicks = 0;
         state.lastProgressMs = -1;
+    }
+
+    function detectAudioWithoutVideo() {
+        if (!state.isPlaying || state.isPaused) { return false; }
+        if (state.engine === 'html5') {
+            var v = el('html5-player');
+            if (v && !v.paused && v.readyState >= 2 && v.currentTime > 3 && (v.videoWidth === 0 || v.videoHeight === 0)) {
+                return true;
+            }
+            return false;
+        }
+        if (state.engine === 'avplay' && hasAVPlay() && (state.currentTimeMs || 0) > 6000) {
+            try {
+                var info = window.webapis.avplay.getCurrentStreamInfo();
+                if (info && info.length > 0) {
+                    var hasVid = false;
+                    var hasAud = false;
+                    var i;
+                    for (i = 0; i < info.length; i++) {
+                        if (info[i].type === 'VIDEO') { hasVid = true; }
+                        if (info[i].type === 'AUDIO') { hasAud = true; }
+                    }
+                    return hasAud && !hasVid;
+                }
+            } catch (e) {}
+        }
+        return false;
     }
 
     function startStallWatchdog(sessionId) {
@@ -1694,6 +1758,26 @@
             if (!hasClass(el('player-error'), 'hidden')) {
                 return;
             }
+            // Detector de audio sin imagen (pantalla negra)
+            if (detectAudioWithoutVideo()) {
+                state.audioNoVideoTicks++;
+                if (state.audioNoVideoTicks >= 2) {
+                    state.audioNoVideoTicks = 0;
+                    recordPlaybackDiagnostic('AUDIO_NO_VIDEO', 'Audio activo sin pista de video', state.currentMirrorRawUrl);
+                    if (state.playbackMode !== 'fluido') {
+                        if (window.TizenStream.UI && typeof window.TizenStream.UI.showToast === 'function') {
+                            window.TizenStream.UI.showToast('Audio sin imagen detectado: activando Modo Fluido...');
+                        }
+                        setPlaybackMode('fluido', true);
+                        return;
+                    }
+                    tryNextMirror('Audio sin imagen (codec incompatible)');
+                    return;
+                }
+            } else {
+                state.audioNoVideoTicks = 0;
+            }
+
             var cur = state.currentTimeMs || 0;
             if (state.isPlaying && cur > 0 && cur === state.lastProgressMs) {
                 state.stallTicks++;
@@ -1701,13 +1785,18 @@
                 state.lastProgressMs = cur;
                 state.stallTicks = 0;
             }
-            // Nivel 1 -> Nivel 2 (12s sin avance): reintento incremental conservando posicion en VOD
-            if (state.stallTicks >= 5) {
+            // Recuperacion automatica ante congelamiento (10s sin avance)
+            if (state.stallTicks >= 4) {
                 state.stallTicks = 0;
+                state.freezeRecoveryCount++;
                 if (state.retryLevel < 2 && state.currentItem) {
                     state.retryLevel++;
                     var delayMs = state.retryLevel * 1200;
                     var resumeTarget = state.currentItem.isLive ? 0 : (state.currentTimeMs || state.resumeMs || 0);
+                    if (state.retryLevel === 2 && state.playbackMode !== 'fluido') {
+                        state.playbackMode = 'fluido';
+                        updatePlaybackModeLabel();
+                    }
                     showLoader('Recuperando transmision (intento ' + state.retryLevel + '/2)...');
                     setTimeout(function () {
                         if (!state.active || state.playSessionId !== sessionId) { return; }
@@ -1716,11 +1805,8 @@
                         if (retryUrl) { resolveAndPlayUrl(retryUrl, true); }
                     }, delayMs);
                 } else {
-                    // Niveles 4-6: saltar al siguiente espejo o mostrar error controlado
                     stopStallWatchdog();
-                    if (typeof tryNextMirrorOrFail === 'function') {
-                        tryNextMirrorOrFail('Estancamiento prolongado en la transmision.');
-                    }
+                    tryNextMirror('Congelamiento prolongado en la transmision.');
                 }
             }
         }, 2500);
@@ -2086,6 +2172,10 @@
         else if (action === 'vol-down') { adjustVolume(-1); resetOSDTimer(); }
         else if (action === 'vol-up') { adjustVolume(1); resetOSDTimer(); }
         else if (action === 'quality') { openQualityModal(); }
+        else if (action === 'playback-mode') {
+            setPlaybackMode(state.playbackMode === 'fluido' ? 'normal' : 'fluido', true);
+            resetOSDTimer();
+        }
         else if (action === 'close-quality') { closeQualityModal(); }
         else if (action === 'select-quality') {
             applyQualityChoice(targetEl.getAttribute('data-mode'), parseInt(targetEl.getAttribute('data-index'), 10), false);
@@ -2251,6 +2341,18 @@
         },
         setPreferredQuality: function (qual) {
             state.preferredQuality = (qual === 'max' || qual === '720' || qual === '480') ? qual : 'auto';
+        },
+        setPlaybackMode: function (mode) {
+            setPlaybackMode(mode, false);
+        },
+        getPlaybackMode: function () {
+            return state.playbackMode || 'normal';
+        },
+        getRecoveryStats: function () {
+            return {
+                playbackMode: state.playbackMode || 'normal',
+                freezeRecoveries: state.freezeRecoveryCount || 0
+            };
         },
         setResolverUrl: function (url) {
             state.resolverBaseUrl = normalizeBaseUrl(url);

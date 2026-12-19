@@ -1334,6 +1334,11 @@
                 '</div>' +
                 '<div class="form-label">Zona Horaria EPG (Predeterminada: America/Lima)</div>' +
                 '<div class="public-chips-row" style="margin-bottom:12px;">' + tzBtns + '</div>' +
+                '<div class="form-label">Modo de Reproduccion (Estabilidad Smart TV 2017)</div>' +
+                '<div class="lang-toggle-row" style="margin-bottom:14px;">' +
+                    '<button class="source-tab' + ((settings.playbackMode || 'normal') === 'normal' ? ' active' : '') + ' focusable" data-zone="content" data-action="set-playback-mode" data-mode="normal">Modo Normal (Adaptativo)</button>' +
+                    '<button class="source-tab' + (settings.playbackMode === 'fluido' ? ' active' : '') + ' focusable" data-zone="content" data-action="set-playback-mode" data-mode="fluido">Modo Fluido (720p · Bajo RAM)</button>' +
+                '</div>' +
                 '<div class="form-label">Calidad de Video Preferida (Aplicada automaticamente al reproducir)</div>' +
                 '<div class="lang-toggle-row" style="margin-bottom:14px;">' +
                     '<button class="source-tab' + (qual === 'max' ? ' active' : '') + ' focusable" data-zone="content" data-action="set-preferred-quality" data-quality="max">Maxima</button>' +
