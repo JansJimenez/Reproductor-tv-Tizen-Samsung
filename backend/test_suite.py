@@ -228,7 +228,7 @@ async def run_all_tests() -> None:
         r_sys = await client2.get("/api/system/health")
         assert r_sys.status_code == 200
         sdata = r_sys.json()
-        assert sdata["version"] == "10.3.5" and "db_size_kb" in sdata and "ffprobe_available" in sdata
+        assert sdata["version"] == "10.3.6" and "db_size_kb" in sdata and "ffprobe_available" in sdata
         print(f"[PASS] 16. /api/system/health v6.0 OK (db={sdata['db_size_kb']} KB, adapters={sdata['adapters_count']})")
         passed += 1
 

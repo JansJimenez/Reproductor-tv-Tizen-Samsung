@@ -96,15 +96,235 @@
         return out;
     }
 
+    function formatSyncTimestamp(ts) {
+        if (!ts) { return 'Nunca'; }
+        try {
+            var d = new Date(ts);
+            var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+            return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' +
+                   pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+        } catch (e) {
+            return String(ts);
+        }
+    }
+
+    function refreshActiveViewIfIdle() {
+        if (Player.isActive() || state.currentSection === 'details') { return; }
+        var cur = Remote.getCurrent();
+        var inSidebar = cur && cur.getAttribute('data-zone') === 'sidebar';
+        if (state.currentSection === 'settings') {
+            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, state.settingsTab, state.resolverStatus, state.diagInfo);
+            return;
+        }
+        if (state.currentSection === 'live') {
+            loadLiveCategory(state.liveCategory || 'Peru', state.liveLatamCountry || 'ALL', false);
+            return;
+        }
+        rerenderView(inSidebar);
+    }
+
+    function ingestCatalogDataObject(rawPayload, baseTarget, isRemoteHttp) {
+        var data = (rawPayload && rawPayload.data && (rawPayload.data.channels || rawPayload.data.movies || rawPayload.data.series))
+            ? rawPayload.data
+            : rawPayload;
+        if (!data || (!data.channels && !data.movies && !data.series && !data.anime)) {
+            return { ok: false, count: 0, newAdded: 0, isNewer: false, error: 'Formato JSON de catalogo invalido' };
+        }
+        var prevMeta = (typeof Store.getRemoteSyncMeta === 'function') ? Store.getRemoteSyncMeta() : null;
+        var incomingGen = Number(data.generated_at || (rawPayload && rawPayload.server_time) || 0);
+        var isNewer = !prevMeta || !incomingGen || incomingGen > Number(prevMeta.generatedAt || 0);
+        var rawItems = [];
+        var i, j, k;
+        var disabledMap = {};
+        if (data.disabled_ids && data.disabled_ids.length) {
+            for (i = 0; i < data.disabled_ids.length; i++) {
+                if (data.disabled_ids[i]) { disabledMap[String(data.disabled_ids[i])] = true; }
+            }
+        }
+        var chs = data.channels || [];
+        for (i = 0; i < chs.length; i++) {
+            var c = chs[i];
+            if (c && c.url && c.enabled !== 0 && c.enabled !== false && !c.disabled && !disabledMap[String(c.id || '')]) {
+                rawItems.push({
+                    id: c.id,
+                    title: c.title,
+                    url: c.url,
+                    mirrors: c.mirrors || [c.url],
+                    logo: c.logo || '',
+                    poster: c.logo || '',
+                    countryCode: c.countryCode || 'INT',
+                    countryName: c.countryName || 'Internacional',
+                    liveCategory: c.liveCategory || 'General',
+                    group: c.countryName || 'TV en Vivo',
+                    type: 'live',
+                    isLive: true,
+                    validationState: c.validationState || 'spec_compatible',
+                    stabilityScore: c.stabilityScore || 85
+                });
+            }
+        }
+        var mvs = data.movies || [];
+        for (j = 0; j < mvs.length; j++) {
+            var m = mvs[j];
+            if (m && m.mirrors && m.mirrors.length && m.enabled !== 0 && m.enabled !== false && !m.disabled && !disabledMap[String(m.id || '')]) {
+                rawItems.push({
+                    id: m.id,
+                    tmdbId: m.tmdb_id || null,
+                    title: m.title,
+                    year: m.year || '',
+                    poster: m.poster || '',
+                    backdrop: m.backdrop || m.poster || '',
+                    description: m.description || '',
+                    group: m.category || 'Cine',
+                    language: m.language || 'Idioma Original',
+                    url: m.mirrors[0].url,
+                    mirrors: [m.mirrors[0].url],
+                    mirrorObjects: m.mirrors,
+                    type: 'movies',
+                    isLive: false
+                });
+            }
+        }
+        var sersMain = data.series || [];
+        var sersAnime = data.anime || [];
+        var sTypeIdx, sList, sTargetType, sIdx, epIdx;
+        for (sTypeIdx = 0; sTypeIdx < 2; sTypeIdx++) {
+            sList = (sTypeIdx === 0) ? sersMain : sersAnime;
+            sTargetType = (sTypeIdx === 0) ? 'series' : 'anime';
+            for (k = 0; k < sList.length; k++) {
+                var sr = sList[k];
+                if (!sr || !sr.seasons || !sr.seasons.length || sr.enabled === 0 || sr.enabled === false || sr.disabled || disabledMap[String(sr.id || '')]) { continue; }
+                for (sIdx = 0; sIdx < sr.seasons.length; sIdx++) {
+                    var sea = sr.seasons[sIdx];
+                    var sNum = parseInt(sea.season, 10) || (sIdx + 1);
+                    var eps = sea.episodes || [];
+                    for (epIdx = 0; epIdx < eps.length; epIdx++) {
+                        var ep = eps[epIdx];
+                        var epUrl = (ep && ep.mirrors && ep.mirrors[0]) ? ep.mirrors[0].url : '';
+                        if (!epUrl) { continue; }
+                        var epNum = parseInt(ep.episode, 10) || (epIdx + 1);
+                        rawItems.push({
+                            id: sr.id + '_s' + sNum + 'e' + epNum,
+                            tmdbId: sr.tmdb_id || null,
+                            title: sr.title,
+                            seriesTitle: sr.title,
+                            explicitSeason: sNum,
+                            explicitEpisode: epNum,
+                            episodeTitle: ep.title || ('Episodio ' + epNum),
+                            year: sr.year || '',
+                            poster: sr.poster || '',
+                            backdrop: sr.backdrop || sr.poster || '',
+                            description: sr.description || '',
+                            group: sr.category || (sTargetType === 'anime' ? 'Anime' : 'Series'),
+                            language: sr.language || 'Idioma Original',
+                            url: epUrl,
+                            mirrors: [epUrl],
+                            mirrorObjects: ep.mirrors || [],
+                            type: sTargetType,
+                            isLive: false
+                        });
+                    }
+                }
+            }
+        }
+        if (data.channels247 && data.channels247.length) {
+            state.autonomous247 = data.channels247;
+        }
+        if (data.peruvianSeries && data.peruvianSeries.length) {
+            state.peruvianSeries = data.peruvianSeries;
+        }
+        if (data.prioritySeries && data.prioritySeries.length) {
+            state.prioritySeries = data.prioritySeries;
+        }
+        if (data.dragonBallUniverse) {
+            state.dragonBallSeries = data.dragonBallUniverse.series || [];
+            state.dragonBallMovies = data.dragonBallUniverse.movies || [];
+        }
+        if (data.tmdbHighlights && data.tmdbHighlights.ok) {
+            state.tmdbHighlights = data.tmdbHighlights;
+            if (typeof Store.saveTmdbHighlights === 'function') {
+                Store.saveTmdbHighlights(data.tmdbHighlights);
+            }
+        }
+        if (rawItems.length === 0) {
+            return { ok: false, count: 0, newAdded: 0, isNewer: false, error: 'Catalogo recibido sin registros reproducibles' };
+        }
+
+        // Contar titulos unicos (canales + peliculas + series/anime agrupadas) para diagnostico real
+        var incomingUnique = chs.length + mvs.length + sersMain.length + sersAnime.length;
+        var localBase = (state.autonomousItems && state.autonomousItems.length > 0) ? state.autonomousItems : [];
+        var finalItems = rawItems;
+        var newAdded = 0;
+
+        if (!isRemoteHttp) {
+            state.diagInfo.localTitlesCount = incomingUnique;
+            state.autonomousItems = rawItems.slice(0);
+        } else {
+            state.diagInfo.remoteTitlesCount = incomingUnique;
+            // Fusion real por union: incorpora TODOS los registros remotos nuevos sin perder los locales
+            var localIdMap = {};
+            var rIdx;
+            for (rIdx = 0; rIdx < localBase.length; rIdx++) {
+                if (localBase[rIdx] && localBase[rIdx].id) {
+                    localIdMap[localBase[rIdx].id] = true;
+                }
+            }
+            var seenM = {};
+            var mergedR = [];
+            for (rIdx = 0; rIdx < rawItems.length; rIdx++) {
+                var rIt = rawItems[rIdx];
+                if (rIt && rIt.id && !seenM[rIt.id]) {
+                    seenM[rIt.id] = true;
+                    mergedR.push(rIt);
+                    if (!localIdMap[rIt.id]) { newAdded++; }
+                }
+            }
+            for (rIdx = 0; rIdx < localBase.length; rIdx++) {
+                var lIt = localBase[rIdx];
+                if (lIt && lIt.id && !seenM[lIt.id] && !disabledMap[String(lIt.id)] && lIt.enabled !== 0 && lIt.enabled !== false) {
+                    seenM[lIt.id] = true;
+                    mergedR.push(lIt);
+                }
+            }
+            finalItems = mergedR;
+            state.autonomousItems = finalItems.slice(0);
+            state.diagInfo.newTitlesAdded = newAdded;
+            state.diagInfo.lastSyncAt = new Date().getTime();
+            state.diagInfo.lastSyncError = '';
+        }
+
+        indexCatalog(Parser.buildCatalog(applyParentalFilter(finalItems), isRemoteHttp ? 'Catalogo Remoto Render + Autonomo' : 'Catalogo Autonomo Verificado'));
+        if (typeof Store.saveCatalogCache === 'function') { Store.saveCatalogCache(finalItems); }
+        if (typeof Store.saveRemoteSyncMeta === 'function') {
+            Store.saveRemoteSyncMeta({
+                syncedAt: new Date().getTime(),
+                generatedAt: incomingGen || new Date().getTime(),
+                source: isRemoteHttp ? baseTarget : 'autonomous_bundle',
+                itemsCount: incomingUnique,
+                localTitlesCount: state.diagInfo.localTitlesCount || incomingUnique,
+                remoteTitlesCount: state.diagInfo.remoteTitlesCount || 0,
+                newTitlesAdded: state.diagInfo.newTitlesAdded || 0,
+                version: data.version || CFG.APP_VERSION || '10.3.5'
+            });
+        }
+        refreshBadges();
+        return { ok: true, count: incomingUnique, newAdded: newAdded, isNewer: isNewer, error: '' };
+    }
+
     function loadAutonomousCatalogJson(jsonUrl, onDone, bustCache) {
         var baseTarget = trimStr(jsonUrl) || CFG.AUTONOMOUS_CATALOG_URL || 'data/autonomous_catalog.json';
         var isRemoteHttp = /^https?:\/\//i.test(baseTarget);
         var target = baseTarget;
         if (isRemoteHttp && bustCache) {
             var sep = baseTarget.indexOf('?') === -1 ? '?' : '&';
-            target = baseTarget + sep + '_ts=' + Math.floor(new Date().getTime() / 60000);
+            target = baseTarget + sep + '_ts=' + new Date().getTime();
         }
         var coldStartTimer = null;
+        var t0 = new Date().getTime();
+        if (isRemoteHttp) {
+            state.diagInfo.remoteStatus = 'Conectando...';
+            state.diagInfo.lastSyncError = '';
+        }
         try {
             var xhr = new XMLHttpRequest();
             xhr.open('GET', target, true);
@@ -112,188 +332,72 @@
             if (isRemoteHttp && typeof UI !== 'undefined' && UI && typeof UI.showToast === 'function') {
                 coldStartTimer = setTimeout(function () {
                     if (xhr && xhr.readyState !== 4 && !Player.isActive()) {
+                        state.diagInfo.remoteStatus = 'Iniciando servidor remoto...';
                         UI.showToast('Iniciando servidor remoto...');
+                        if (state.currentSection === 'settings' && state.settingsTab === 'diagnostics') {
+                            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'diagnostics', state.resolverStatus, state.diagInfo);
+                        }
                     }
                 }, 2500);
             }
             xhr.onreadystatechange = function () {
                 if (xhr.readyState !== 4) { return; }
                 if (coldStartTimer) { clearTimeout(coldStartTimer); coldStartTimer = null; }
+                var dt = new Date().getTime() - t0;
                 if (xhr.status >= 200 && xhr.status < 300 || (xhr.status === 0 && xhr.responseText)) {
                     try {
-                        var data = JSON.parse(xhr.responseText);
-                        if (data && (data.channels || data.movies || data.series)) {
-                            var prevMeta = (typeof Store.getRemoteSyncMeta === 'function') ? Store.getRemoteSyncMeta() : null;
-                            var incomingGen = Number(data.generated_at || 0);
-                            var isNewer = !prevMeta || !incomingGen || incomingGen > Number(prevMeta.generatedAt || 0);
-                            var rawItems = [];
-                            var i, j, k;
-                            var chs = data.channels || [];
-                            for (i = 0; i < chs.length; i++) {
-                                var c = chs[i];
-                                if (c && c.url) {
-                                    rawItems.push({
-                                        id: c.id,
-                                        title: c.title,
-                                        url: c.url,
-                                        mirrors: c.mirrors || [c.url],
-                                        logo: c.logo || '',
-                                        poster: c.logo || '',
-                                        countryCode: c.countryCode || 'INT',
-                                        countryName: c.countryName || 'Internacional',
-                                        liveCategory: c.liveCategory || 'General',
-                                        group: c.countryName || 'TV en Vivo',
-                                        type: 'live',
-                                        isLive: true,
-                                        validationState: c.validationState || 'spec_compatible',
-                                        stabilityScore: c.stabilityScore || 85
-                                    });
-                                }
+                        var parsed = JSON.parse(xhr.responseText);
+                        var res = ingestCatalogDataObject(parsed, baseTarget, isRemoteHttp);
+                        if (res.ok) {
+                            if (isRemoteHttp) {
+                                state.diagInfo.remoteStatus = 'En linea (HTTP ' + (xhr.status || 200) + ')';
+                                state.diagInfo.remoteLatencyMs = dt;
+                                state.diagInfo.lastSyncError = '';
                             }
-                            var mvs = data.movies || [];
-                            for (j = 0; j < mvs.length; j++) {
-                                var m = mvs[j];
-                                if (m && m.mirrors && m.mirrors.length) {
-                                    rawItems.push({
-                                        id: m.id,
-                                        tmdbId: m.tmdb_id || null,
-                                        title: m.title,
-                                        year: m.year || '',
-                                        poster: m.poster || '',
-                                        backdrop: m.backdrop || m.poster || '',
-                                        description: m.description || '',
-                                        group: m.category || 'Cine',
-                                        language: m.language || 'Idioma Original',
-                                        url: m.mirrors[0].url,
-                                        mirrors: [m.mirrors[0].url],
-                                        mirrorObjects: m.mirrors,
-                                        type: 'movies',
-                                        isLive: false
-                                    });
-                                }
-                            }
-                            var sersMain = data.series || [];
-                            var sersAnime = data.anime || [];
-                            var sTypeIdx, sList, sTargetType, sIdx, epIdx;
-                            for (sTypeIdx = 0; sTypeIdx < 2; sTypeIdx++) {
-                                sList = (sTypeIdx === 0) ? sersMain : sersAnime;
-                                sTargetType = (sTypeIdx === 0) ? 'series' : 'anime';
-                                for (k = 0; k < sList.length; k++) {
-                                    var sr = sList[k];
-                                    if (!sr || !sr.seasons || !sr.seasons.length) { continue; }
-                                    for (sIdx = 0; sIdx < sr.seasons.length; sIdx++) {
-                                        var sea = sr.seasons[sIdx];
-                                        var sNum = parseInt(sea.season, 10) || (sIdx + 1);
-                                        var eps = sea.episodes || [];
-                                        for (epIdx = 0; epIdx < eps.length; epIdx++) {
-                                            var ep = eps[epIdx];
-                                            var epUrl = (ep && ep.mirrors && ep.mirrors[0]) ? ep.mirrors[0].url : '';
-                                            if (!epUrl) { continue; }
-                                            var epNum = parseInt(ep.episode, 10) || (epIdx + 1);
-                                            rawItems.push({
-                                                id: sr.id + '_s' + sNum + 'e' + epNum,
-                                                tmdbId: sr.tmdb_id || null,
-                                                title: sr.title,
-                                                seriesTitle: sr.title,
-                                                explicitSeason: sNum,
-                                                explicitEpisode: epNum,
-                                                episodeTitle: ep.title || ('Episodio ' + epNum),
-                                                year: sr.year || '',
-                                                poster: sr.poster || '',
-                                                backdrop: sr.backdrop || sr.poster || '',
-                                                description: sr.description || '',
-                                                group: sr.category || (sTargetType === 'anime' ? 'Anime' : 'Series'),
-                                                language: sr.language || 'Idioma Original',
-                                                url: epUrl,
-                                                mirrors: [epUrl],
-                                                mirrorObjects: ep.mirrors || [],
-                                                type: sTargetType,
-                                                isLive: false
-                                            });
-                                        }
-                                    }
-                                }
-                            }
-                            if (data.channels247 && data.channels247.length) {
-                                state.autonomous247 = data.channels247;
-                            }
-                            if (data.peruvianSeries && data.peruvianSeries.length) {
-                                state.peruvianSeries = data.peruvianSeries;
-                            }
-                            if (data.prioritySeries && data.prioritySeries.length) {
-                                state.prioritySeries = data.prioritySeries;
-                            }
-                            if (data.dragonBallUniverse) {
-                                state.dragonBallSeries = data.dragonBallUniverse.series || [];
-                                state.dragonBallMovies = data.dragonBallUniverse.movies || [];
-                            }
-                            if (data.tmdbHighlights && data.tmdbHighlights.ok) {
-                                state.tmdbHighlights = data.tmdbHighlights;
-                                if (typeof Store.saveTmdbHighlights === 'function') {
-                                    Store.saveTmdbHighlights(data.tmdbHighlights);
-                                }
-                            }
-                            if (rawItems.length > 0) {
-                                var finalItems = rawItems;
-                                var localBase = (state.autonomousItems && state.autonomousItems.length > 0) ? state.autonomousItems : [];
-                                if (isRemoteHttp && localBase.length > 0) {
-                                    // Proteger el catalogo autonomo: un backend remoto parcial o recien reiniciado
-                                    // nunca debe reemplazar ni vaciar el catalogo autonomo verificado.
-                                    var isPartialRemote = (chs.length === 0 && localBase.length > 50) || (rawItems.length < Math.floor(localBase.length * 0.5));
-                                    if (isPartialRemote) {
-                                        var seenM = {};
-                                        var mergedR = [];
-                                        var rIdx;
-                                        for (rIdx = 0; rIdx < rawItems.length; rIdx++) {
-                                            if (rawItems[rIdx] && rawItems[rIdx].id && !seenM[rawItems[rIdx].id]) {
-                                                seenM[rawItems[rIdx].id] = true;
-                                                mergedR.push(rawItems[rIdx]);
-                                            }
-                                        }
-                                        for (rIdx = 0; rIdx < localBase.length; rIdx++) {
-                                            if (localBase[rIdx] && localBase[rIdx].id && !seenM[localBase[rIdx].id]) {
-                                                seenM[localBase[rIdx].id] = true;
-                                                mergedR.push(localBase[rIdx]);
-                                            }
-                                        }
-                                        finalItems = mergedR;
-                                    }
-                                }
-                                if (!isRemoteHttp || finalItems.length >= localBase.length) {
-                                    state.autonomousItems = finalItems.slice(0);
-                                }
-                                indexCatalog(Parser.buildCatalog(applyParentalFilter(finalItems), isRemoteHttp ? 'Catalogo Remoto OTA' : 'Catalogo Autonomo Verificado'));
-                                if (typeof Store.saveCatalogCache === 'function') { Store.saveCatalogCache(finalItems); }
-                                if (typeof Store.saveRemoteSyncMeta === 'function') {
-                                    Store.saveRemoteSyncMeta({
-                                        syncedAt: new Date().getTime(),
-                                        generatedAt: incomingGen || new Date().getTime(),
-                                        source: isRemoteHttp ? baseTarget : 'autonomous_bundle',
-                                        itemsCount: finalItems.length,
-                                        version: data.version || CFG.APP_VERSION || '10.3.5'
-                                    });
-                                }
-                                refreshBadges();
-                                if (onDone) { onDone(true, finalItems.length, isNewer); }
-                                return;
-                            }
+                            if (onDone) { onDone(true, res.count, res.isNewer, res.newAdded); }
+                            return;
                         }
-                    } catch (e) {}
+                        if (isRemoteHttp) {
+                            state.diagInfo.remoteStatus = 'Error de procesamiento';
+                            state.diagInfo.lastSyncError = res.error || 'Respuesta sin datos';
+                        }
+                    } catch (e) {
+                        if (isRemoteHttp) {
+                            state.diagInfo.remoteStatus = 'Error JSON';
+                            state.diagInfo.lastSyncError = 'JSON invalido: ' + (e && e.message ? e.message : String(e));
+                        }
+                    }
+                } else if (isRemoteHttp) {
+                    state.diagInfo.remoteStatus = 'Desconectado (HTTP ' + (xhr.status || 0) + ')';
+                    state.diagInfo.remoteLatencyMs = dt;
+                    state.diagInfo.lastSyncError = 'HTTP ' + (xhr.status || 0) + ' al consultar ' + baseTarget;
                 }
-                if (onDone) { onDone(false, 0); }
+                if (onDone) { onDone(false, 0, false, 0); }
             };
             xhr.ontimeout = function () {
                 if (coldStartTimer) { clearTimeout(coldStartTimer); coldStartTimer = null; }
-                if (onDone) { onDone(false, 0); }
+                if (isRemoteHttp) {
+                    state.diagInfo.remoteStatus = 'Timeout (>120s)';
+                    state.diagInfo.lastSyncError = 'Timeout de conexion con servidor remoto (' + baseTarget + ')';
+                }
+                if (onDone) { onDone(false, 0, false, 0); }
             };
             xhr.onerror = function () {
                 if (coldStartTimer) { clearTimeout(coldStartTimer); coldStartTimer = null; }
-                if (onDone) { onDone(false, 0); }
+                if (isRemoteHttp) {
+                    state.diagInfo.remoteStatus = 'Sin conexion';
+                    state.diagInfo.lastSyncError = 'Error de red/TLS/CORS con ' + baseTarget;
+                }
+                if (onDone) { onDone(false, 0, false, 0); }
             };
             xhr.send(null);
         } catch (ex) {
             if (coldStartTimer) { clearTimeout(coldStartTimer); coldStartTimer = null; }
-            if (onDone) { onDone(false, 0); }
+            if (isRemoteHttp) {
+                state.diagInfo.remoteStatus = 'Error XHR';
+                state.diagInfo.lastSyncError = 'Excepcion XHR: ' + (ex && ex.message ? ex.message : String(ex));
+            }
+            if (onDone) { onDone(false, 0, false, 0); }
         }
     }
 
@@ -302,6 +406,9 @@
         if (mode === 'autonomous') { return ''; }
         if (mode === 'remote') { return trimStr(state.settings.remoteBackendUrl); }
         if (mode === 'local') { return trimStr(state.settings.resolverUrl); }
+        if (Remote.isTizenDevice()) {
+            return trimStr(state.settings.remoteBackendUrl) || trimStr(state.settings.resolverUrl);
+        }
         return trimStr(state.settings.resolverUrl) || trimStr(state.settings.remoteBackendUrl);
     }
 
@@ -520,67 +627,80 @@
     }
 
     // Sincronizacion remota OTA automatica (al abrir la app y periodicamente sin depender de la PC)
-    function runOtaRemoteSync(showToastNotice) {
-        if (Player.isActive()) { return; }
+    function runOtaRemoteSync(showToastNotice, onFinished) {
+        if (Player.isActive()) {
+            if (onFinished) { onFinished(false); }
+            return;
+        }
         var remBackend = trimStr(state.settings && state.settings.remoteBackendUrl).replace(/\/+$/, '');
         var remJson = trimStr(state.settings && state.settings.remoteCatalogJsonUrl);
         var mode = (state.settings && state.settings.operationMode) || 'auto';
 
-        // 1. Si hay backend remoto en nube configurado, sincronizar catalogo + TMDB en vivo 24/7 sin PC
+        // 1. Si hay backend remoto en nube configurado, sincronizar catalogo completo (/api/v1/sync/incremental?since=0)
         if (remBackend && mode !== 'local') {
-            loadAutonomousCatalogJson(remBackend + '/api/export/autonomous-catalog', function (okRem, cntRem, isNewer) {
+            var syncEndpoint = remBackend + '/api/v1/sync/incremental?since=0&max_channels=2500&max_movies=500&max_series=300';
+            loadAutonomousCatalogJson(syncEndpoint, function (okRem, cntRem, isNewer, newAdded) {
                 if (okRem) {
                     state.resolverStatus = { state: 'online', text: 'Nube Remota Activa (' + cntRem + ')' };
                     Player.setResolverUrl(remBackend);
                     Meta.configureBackend(remBackend, true);
                     refreshBadges();
-                    if (showToastNotice || isNewer) {
-                        UI.showToast('Catalogo remoto actualizado (' + cntRem + ' titulos)');
+                    if (showToastNotice || isNewer || newAdded > 0) {
+                        UI.showToast('Catalogo sincronizado: ' + cntRem + ' remotos (+' + (newAdded || 0) + ' nuevos)');
                     }
-                    if (!Player.isActive() && (state.currentSection === 'home' || state.currentSection === 'movies' || state.currentSection === 'series')) {
-                        rerenderView(false);
-                    }
+                    refreshActiveViewIfIdle();
+                    if (onFinished) { onFinished(true); }
                     return;
                 }
                 // Si fallo nube remota, intentar JSON remoto o fuentes directas
                 if (remJson) {
-                    loadAutonomousCatalogJson(remJson, function (okJ, cntJ, newerJ) {
+                    loadAutonomousCatalogJson(remJson, function (okJ, cntJ, newerJ, newJ) {
                         if (okJ && (showToastNotice || newerJ)) {
-                            UI.showToast('Catalogo JSON remoto actualizado (' + cntJ + ')');
+                            UI.showToast('Catalogo JSON remoto actualizado (' + cntJ + ', +' + (newJ || 0) + ' nuevos)');
                         }
-                        if (okJ && !Player.isActive() && state.currentSection === 'home') { rerenderView(false); }
+                        if (okJ) { refreshActiveViewIfIdle(); }
+                        if (onFinished) { onFinished(!!okJ); }
                     }, true);
+                    return;
                 }
+                if (showToastNotice) {
+                    UI.showToast('Error al sincronizar: ' + (state.diagInfo.lastSyncError || state.diagInfo.remoteStatus || 'Sin conexion'));
+                }
+                refreshActiveViewIfIdle();
+                if (onFinished) { onFinished(false); }
             }, true);
             return;
         }
 
         // 2. Si hay URL de catalogo JSON remoto (ej. GitHub Pages 24/7 sin PC), actualizar OTA
         if (remJson) {
-            loadAutonomousCatalogJson(remJson, function (okJson, cntJson, isNewer) {
+            loadAutonomousCatalogJson(remJson, function (okJson, cntJson, isNewer, newJ) {
                 if (okJson) {
                     state.resolverStatus = { state: 'online', text: 'OTA JSON Remoto (' + cntJson + ')' };
                     if (showToastNotice || isNewer) {
                         UI.showToast('Catalogo remoto OTA actualizado (' + cntJson + ' titulos)');
                     }
-                    if (!Player.isActive() && (state.currentSection === 'home' || state.currentSection === 'movies' || state.currentSection === 'series')) {
-                        rerenderView(false);
-                    }
+                    refreshActiveViewIfIdle();
                 }
+                if (onFinished) { onFinished(!!okJson); }
             }, true);
         }
 
         // 3. Sincronizar tambien fuentes publicas HTTPS directas (iptv-org Peru / Archive) y backend local si esta encendido
         if (mode !== 'autonomous') {
             reloadAllSources(false);
+            if (onFinished && !remJson) { onFinished(true); }
         } else if (showToastNotice && !remJson) {
             // En modo autonomo sin JSON remoto, refrescar listas abiertas directas y catalogo local
             loadAutonomousCatalogJson(CFG.AUTONOMOUS_CATALOG_URL, function (okA, cntA) {
                 if (okA) {
                     UI.showToast('Catalogo autonomo verificado (' + cntA + ' titulos)');
-                    if (!Player.isActive() && state.currentSection === 'home') { rerenderView(false); }
+                    refreshActiveViewIfIdle();
                 }
+                if (onFinished) { onFinished(!!okA); }
             }, false);
+        } else if (onFinished && !remJson) {
+            onFinished(false);
         }
     }
 
@@ -2429,6 +2549,22 @@
             return;
         }
 
+        if (action === 'sync-catalog-now') {
+            UI.showToast('Sincronizando catalogo ahora...');
+            state.diagInfo.remoteStatus = 'Sincronizando...';
+            state.diagInfo.lastSyncError = '';
+            if (state.currentSection === 'settings' && state.settingsTab === 'diagnostics') {
+                UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'diagnostics', state.resolverStatus, state.diagInfo);
+            }
+            runOtaRemoteSync(true, function () {
+                if (state.currentSection === 'settings' && state.settingsTab === 'diagnostics') {
+                    UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'diagnostics', state.resolverStatus, state.diagInfo);
+                    Remote.focus(document.getElementById('btn-sync-catalog-now') || document.querySelector('#view-container .focusable'));
+                }
+            });
+            return;
+        }
+
         if (action === 'run-diagnostics') {
             var localBase = trimStr(state.settings.resolverUrl);
             var remoteBase = trimStr(state.settings.remoteBackendUrl);
@@ -2524,7 +2660,10 @@
             var remEl = document.getElementById('cfg-remote-backend');
             var rJsonEl = document.getElementById('cfg-remote-json');
             state.settings.resolverUrl = newUrl;
-            if (remEl) { state.settings.remoteBackendUrl = trimStr(remEl.value); }
+            if (remEl) {
+                state.settings.remoteBackendUrl = trimStr(remEl.value);
+                state.settings.remoteBackendDisabled = !state.settings.remoteBackendUrl;
+            }
             if (rJsonEl) { state.settings.remoteCatalogJsonUrl = trimStr(rJsonEl.value); }
             Store.saveSettings(state.settings);
             Player.setResolverUrl(resolveActiveBackendUrl());
@@ -3226,14 +3365,30 @@
         }
         navigateTo('home', false);
 
+        var savedSyncMeta = (typeof Store.getRemoteSyncMeta === 'function') ? Store.getRemoteSyncMeta() : null;
+        if (savedSyncMeta) {
+            if (savedSyncMeta.syncedAt) { state.diagInfo.lastSyncAt = savedSyncMeta.syncedAt; }
+            if (savedSyncMeta.localTitlesCount) { state.diagInfo.localTitlesCount = savedSyncMeta.localTitlesCount; }
+            if (savedSyncMeta.remoteTitlesCount) { state.diagInfo.remoteTitlesCount = savedSyncMeta.remoteTitlesCount; }
+            if (typeof savedSyncMeta.newTitlesAdded === 'number') { state.diagInfo.newTitlesAdded = savedSyncMeta.newTitlesAdded; }
+        }
+
         var effBackend = resolveActiveBackendUrl();
         Player.setResolverUrl(effBackend);
-        // Cargar instantaneamente el catalogo autonomo verificado empaquetado si no hay cache previo o para refrescar highlights
-        loadAutonomousCatalogJson(CFG.AUTONOMOUS_CATALOG_URL, function (ok) {
-            if (ok && !Player.isActive() && state.currentSection === 'home') { rerenderView(false); }
-            // Tras arranque instantaneo, lanzar sincronizacion OTA remota automatica (nube, JSON remoto, fuentes directas o LAN)
+        // 1) Priorizar el catalogo incluido en el bundle OTA A/B activo (si existe) para no quedar congelado en el WGT v10.3.1
+        var otaBundleCatalog = (window.TizenStream.OtaRuntime && window.TizenStream.OtaRuntime.catalog) ? window.TizenStream.OtaRuntime.catalog : null;
+        if (otaBundleCatalog && (otaBundleCatalog.channels || otaBundleCatalog.movies || otaBundleCatalog.series)) {
+            var otaIng = ingestCatalogDataObject(otaBundleCatalog, 'ota_bundle_catalog', false);
+            if (otaIng.ok && !Player.isActive() && state.currentSection === 'home') { rerenderView(false); }
             runOtaRemoteSync(false);
-        }, false);
+        } else {
+            // Fallback al catalogo autonomo empaquetado en el WGT
+            loadAutonomousCatalogJson(CFG.AUTONOMOUS_CATALOG_URL, function (ok) {
+                if (ok && !Player.isActive() && state.currentSection === 'home') { rerenderView(false); }
+                // Tras arranque instantaneo, lanzar sincronizacion remota automatica contra Render
+                runOtaRemoteSync(false);
+            }, false);
+        }
         startAutoRefreshTimer();
 
         // Reconexion automatica al backend (Local o Remoto) cada 45s si no esta en modo autonomo forzado
@@ -3326,6 +3481,12 @@
                 },
                 onToast: UI.showToast
             });
+        }
+
+        // Mostrar claramente la version OTA ejecutada en la pantalla principal (sidebar)
+        var verBadge = document.getElementById('sidebar-version-txt');
+        if (verBadge && window.TizenStream.OtaRuntime && window.TizenStream.OtaRuntime.version) {
+            verBadge.textContent = 'OTA ' + window.TizenStream.OtaRuntime.version + ' (' + String(window.TizenStream.OtaRuntime.slot || 'A').toUpperCase() + ')';
         }
 
         // Confirmar arranque saludable al Bootstrap Loader A/B (resetea watchdog anti-brick)

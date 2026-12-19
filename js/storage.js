@@ -327,6 +327,14 @@
             ? saved.operationMode
             : 'auto';
 
+        var defaultRemUrl = CFG.DEFAULT_REMOTE_BACKEND_URL || 'https://tizenstream-backend.onrender.com';
+        var resolvedRemoteUrl = defaultRemUrl;
+        if (saved.remoteBackendDisabled === true) {
+            resolvedRemoteUrl = '';
+        } else if (typeof saved.remoteBackendUrl === 'string' && saved.remoteBackendUrl.replace(/^\s+|\s+$/g, '') !== '') {
+            resolvedRemoteUrl = saved.remoteBackendUrl.replace(/^\s+|\s+$/g, '');
+        }
+
         return {
             includeDefaultOpen: typeof saved.includeDefaultOpen === 'boolean' ? saved.includeDefaultOpen : true,
             hideOfflineChannels: typeof saved.hideOfflineChannels === 'boolean' ? saved.hideOfflineChannels : true,
@@ -336,7 +344,8 @@
             tmdbApiKey: saved.tmdbApiKey || '',
             resolverUrl: savedResolver,
             operationMode: opMode,
-            remoteBackendUrl: typeof saved.remoteBackendUrl === 'string' ? saved.remoteBackendUrl : '',
+            remoteBackendUrl: resolvedRemoteUrl,
+            remoteBackendDisabled: !!saved.remoteBackendDisabled,
             remoteCatalogJsonUrl: typeof saved.remoteCatalogJsonUrl === 'string' ? saved.remoteCatalogJsonUrl : '',
             parentalEnabled: !!saved.parentalEnabled,
             parentalPin: (saved.parentalPin && /^\d{4}$/.test(String(saved.parentalPin))) ? String(saved.parentalPin) : '0000',

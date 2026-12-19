@@ -1267,19 +1267,42 @@
                                (otaSt.status === 'updated' ? 'Contenido actualizado (' + otaSt.otaContentVersion + ')' :
                                (otaSt.status === 'rolled_back' ? 'Restaurado tras error' :
                                (otaSt.status === 'error' ? (otaSt.lastError || 'Error de red') : 'Verificacion automatica cada 6h'))))));
+            var otaRt = window.TizenStream.OtaRuntime || null;
+            var otaExecTxt = (otaRt && otaRt.version)
+                ? (otaRt.version + ' (Ranura ' + String(otaRt.slot || otaSt.activeSlot || 'A').toUpperCase() + ')')
+                : ('Fabrica WGT v' + otaSt.wgtVersion + ' (sin parche OTA activo)');
+            var renderUrlDisp = settings.remoteBackendUrl || 'No configurado';
+            var renderConnTxt = diagObj.remoteStatus || (settings.remoteBackendUrl ? 'Listo (' + renderUrlDisp + ')' : 'No configurado');
+            if (diagObj.remoteLatencyMs) { renderConnTxt += ' · ' + diagObj.remoteLatencyMs + ' ms'; }
+            var lastSyncDisp = 'Nunca';
+            if (diagObj.lastSyncAt) {
+                try {
+                    var sd = new Date(diagObj.lastSyncAt);
+                    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+                    lastSyncDisp = p2(sd.getDate()) + '/' + p2(sd.getMonth() + 1) + '/' + sd.getFullYear() + ' ' +
+                                   p2(sd.getHours()) + ':' + p2(sd.getMinutes()) + ':' + p2(sd.getSeconds());
+                } catch (eSd) { lastSyncDisp = String(diagObj.lastSyncAt); }
+            }
+            var localCntVal = (typeof diagObj.localTitlesCount === 'number') ? diagObj.localTitlesCount : (catalog.live.length + catalog.movies.length + catalog.series.length + (catalog.anime ? catalog.anime.length : 0));
+            var remoteCntVal = (typeof diagObj.remoteTitlesCount === 'number') ? diagObj.remoteTitlesCount : 0;
+            var newCntVal = (typeof diagObj.newTitlesAdded === 'number') ? diagObj.newTitlesAdded : 0;
+            var syncErrDisp = diagObj.lastSyncError ? diagObj.lastSyncError : 'Ninguno';
             formBody = (
-                '<div class="info-row"><span class="info-key">Modo operativo</span><span class="info-val">' + escapeHtml(settings.operationMode || 'auto') + '</span></div>' +
-                '<div class="info-row"><span class="info-key">Backend local</span><span class="info-val">' + escapeHtml(diagObj.localStatus || rStatus.text || 'Sin probar') + (diagObj.localLatencyMs ? (' (' + diagObj.localLatencyMs + ' ms)') : '') + '</span></div>' +
-                '<div class="info-row"><span class="info-key">Backend remoto</span><span class="info-val">' + escapeHtml(diagObj.remoteStatus || (settings.remoteBackendUrl ? 'Configurado' : 'No configurado')) + (diagObj.remoteLatencyMs ? (' (' + diagObj.remoteLatencyMs + ' ms)') : '') + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Version OTA ejecutada</span><span class="info-val" id="diag-ota-executed">' + escapeHtml(otaExecTxt) + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Estado conexion Render</span><span class="info-val" id="diag-render-status">' + escapeHtml(renderConnTxt) + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Titulos locales</span><span class="info-val" id="diag-local-count">' + localCntVal + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Titulos remotos (Render)</span><span class="info-val" id="diag-remote-count">' + remoteCntVal + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Titulos nuevos incorporados</span><span class="info-val" id="diag-new-count">+' + newCntVal + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Ultima sincronizacion</span><span class="info-val" id="diag-last-sync">' + escapeHtml(lastSyncDisp) + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Errores de conexion / proceso</span><span class="info-val" id="diag-sync-errors">' + escapeHtml(syncErrDisp) + '</span></div>' +
                 '<div class="info-row"><span class="info-key">Catalogo cargado</span><span class="info-val">' + catalog.movies.length + ' pel. · ' + catalog.series.length + ' ser. · ' + (catalog.anime ? catalog.anime.length : 0) + ' anime (' + epTotalCount + ' eps) · ' + catalog.live.length + ' TV</span></div>' +
+                '<div class="info-row"><span class="info-key">Modo operativo / Backend local</span><span class="info-val">' + escapeHtml(settings.operationMode || 'auto') + ' · ' + escapeHtml(diagObj.localStatus || rStatus.text || 'Sin probar') + (diagObj.localLatencyMs ? (' (' + diagObj.localLatencyMs + ' ms)') : '') + '</span></div>' +
                 '<div class="info-row"><span class="info-key">Cache localStorage</span><span class="info-val">' + qInfo.usedKb + ' KB / ' + qInfo.maxKb + ' KB (' + qInfo.percent + '%, ' + qInfo.keysCount + ' claves)</span></div>' +
-                '<div class="info-row"><span class="info-key">Samsung AVPlay</span><span class="info-val">' + (avReady ? 'Disponible (Hardware)' : 'Fallback HTML5/HLS.js') + '</span></div>' +
-                '<div class="info-row"><span class="info-key">Version paquete WGT</span><span class="info-val" id="diag-installed-ver">TizenStream TV v' + escapeHtml(otaSt.wgtVersion) + '</span></div>' +
-                '<div class="info-row"><span class="info-key">Version contenido OTA</span><span class="info-val" id="diag-ota-content-ver">' + escapeHtml(otaSt.otaContentVersion) + ' · ' + escapeHtml(otaStatusTxt) + '</span></div>' +
-                '<div class="info-row"><span class="info-key">Bootstrap A/B</span><span class="info-val" id="diag-ab-slot">Ranura ' + escapeHtml(String(otaSt.activeSlot || 'factory').toUpperCase()) + ' (respaldo: ' + escapeHtml(String(otaSt.lastGoodSlot || 'factory').toUpperCase()) + ' · ' + escapeHtml(otaSt.storageBackend || 'factory') + ')</span></div>' +
-                '<div class="info-row"><span class="info-key">Firma OTA</span><span class="info-val">' + escapeHtml(otaSt.signatureAlgorithm || 'RSASSA-PKCS1-v1_5-SHA256') + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Samsung AVPlay / Paquete WGT</span><span class="info-val" id="diag-installed-ver">' + (avReady ? 'AVPlay Hardware' : 'HTML5/HLS.js') + ' · TizenStream TV v' + escapeHtml(otaSt.wgtVersion) + '</span></div>' +
+                '<div class="info-row"><span class="info-key">Bootstrap A/B y Firma OTA</span><span class="info-val" id="diag-ab-slot">Ranura ' + escapeHtml(String(otaSt.activeSlot || 'factory').toUpperCase()) + ' (respaldo: ' + escapeHtml(String(otaSt.lastGoodSlot || 'factory').toUpperCase()) + ' · ' + escapeHtml(otaSt.storageBackend || 'factory') + ') · ' + escapeHtml(otaStatusTxt) + '</span></div>' +
                 '<div class="form-actions" style="margin-top:18px;">' +
-                    '<button class="btn-primary focusable" id="btn-check-updates-diag" data-zone="content" data-action="check-updates">Buscar actualizaciones</button>' +
+                    '<button class="btn-primary focusable" id="btn-sync-catalog-now" data-zone="content" data-action="sync-catalog-now">Sincronizar catalogo ahora</button>' +
+                    '<button class="btn-secondary focusable" id="btn-check-updates-diag" data-zone="content" data-action="check-updates">Buscar actualizaciones</button>' +
                     '<button class="btn-secondary focusable" data-zone="content" data-action="run-diagnostics">Probar conectividad</button>' +
                     '<button class="btn-secondary focusable" data-zone="content" data-action="export-diagnostics">Exportar informe tecnico</button>' +
                 '</div>' +

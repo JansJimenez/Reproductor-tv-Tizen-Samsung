@@ -74,7 +74,7 @@ def _load_dotenv_file() -> None:
 
 _load_dotenv_file()
 
-BACKEND_VERSION = "10.3.5"
+BACKEND_VERSION = "10.3.6"
 app = FastAPI(title="TizenStream OTT Backend", version=BACKEND_VERSION)
 _SERVER_START_TIME = time.time()
 _ALLOW_LOCAL_MEDIA_SERVERS = os.environ.get("ALLOW_LOCAL_MEDIA_SERVERS", "0").strip() == "1"
