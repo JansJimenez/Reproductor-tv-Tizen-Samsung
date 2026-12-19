@@ -629,6 +629,14 @@
             var yr = years[i];
             langBar += '<button class="filter-chip' + (activeYear === yr.id ? ' active' : '') + ' focusable" data-zone="content" data-action="filter-vod-year" data-year="' + escapeHtml(yr.id) + '">' + escapeHtml(yr.label) + '</button>';
         }
+        if (type === 'movies' && CFG.MOVIE_SORT_OPTIONS && CFG.MOVIE_SORT_OPTIONS.length) {
+            var activeSort = opts.activeSort || 'popularidad';
+            langBar += '<span class="filter-label-pill">Ordenar:</span>';
+            for (i = 0; i < CFG.MOVIE_SORT_OPTIONS.length; i++) {
+                var so = CFG.MOVIE_SORT_OPTIONS[i];
+                langBar += '<button class="filter-chip' + (activeSort === so.id ? ' active' : '') + ' focusable" data-zone="content" data-action="movie-sort" data-sort="' + escapeHtml(so.id) + '">' + escapeHtml(so.label) + '</button>';
+            }
+        }
 
         function matchesVodYear(item, yFilter) {
             if (!yFilter || yFilter === 'ALL') { return true; }
@@ -1346,6 +1354,13 @@
                     '<button class="source-tab' + (qual === '720' ? ' active' : '') + ' focusable" data-zone="content" data-action="set-preferred-quality" data-quality="720">720p</button>' +
                     '<button class="source-tab' + (qual === '480' ? ' active' : '') + ' focusable" data-zone="content" data-action="set-preferred-quality" data-quality="480">480p</button>' +
                 '</div>' +
+                '<div class="form-label">Seccion +18 (Oculta por defecto · Protegida por PIN Parental)</div>' +
+                '<div class="form-group" style="margin-bottom:14px;">' +
+                    '<input id="cfg-adult18-pin" class="form-input focusable" data-zone="content" type="password" maxlength="4" placeholder="PIN actual (predeterminado: 0000)" value="">' +
+                    '<div class="form-actions" style="margin-top:8px;">' +
+                        '<button class="btn-secondary focusable" id="btn-toggle-adult18" data-zone="content" data-action="toggle-adult18-visibility">' + (settings.adultSectionVisible ? 'Ocultar seccion +18' : 'Mostrar seccion +18 (requiere PIN)') + '</button>' +
+                    '</div>' +
+                '</div>' +
                 '<div class="form-group">' +
                     '<label class="form-label" for="cfg-tmdb-key">TMDB API Key v3 (Opcional - Posters HD y Sinopsis)</label>' +
                     '<input id="cfg-tmdb-key" class="form-input focusable" data-zone="content" type="text" placeholder="Pega tu API Key de api.themoviedb.org" value="' + escapeHtml(settings.tmdbApiKey || '') + '">' +
@@ -1441,6 +1456,80 @@
         );
     }
 
+    function renderNovelasView(origin, items, favs, visibleLimit) {
+        setTopbar('Novelas', origin + ' · ' + (items ? items.length : 0) + ' titulos');
+        setActiveSidebar('novelas');
+        var origins = CFG.NOVELA_ORIGINS || ['Todas', 'Peruanas', 'Mexicanas', 'Colombianas', 'Turcas', 'Otras'];
+        var bar = '';
+        var i;
+        for (i = 0; i < origins.length; i++) {
+            var oName = origins[i];
+            bar += '<button class="filter-chip' + (origin === oName ? ' active' : '') + ' focusable" data-zone="content" data-action="novela-origin" data-origin="' + escapeHtml(oName) + '">' + escapeHtml(oName) + '</button>';
+        }
+        var slice = (items || []).slice(0, visibleLimit || CFG.PAGE_SIZE);
+        var gridHtml = '';
+        if (slice.length === 0) {
+            gridHtml = '<div class="empty-state">No hay novelas reproducibles disponibles en la categoria ' + escapeHtml(origin) + '. Puedes incorporar proveedores autorizados desde Configuracion.</div>';
+        } else {
+            gridHtml = '<div class="grid-track" id="active-grid-track">';
+            for (i = 0; i < slice.length; i++) {
+                gridHtml += buildCard(slice[i], { isFavorite: !!favs[slice[i].id], isPoster: true, rowIndex: Math.floor(i / 6), colIndex: i % 6 });
+            }
+            gridHtml += '</div>';
+        }
+        el('view-container').innerHTML = (
+            '<div class="section-view view-fade">' +
+                '<div class="section-page-header"><h1 class="section-page-title">Novelas</h1><span class="version-badge-subtle">' + escapeHtml(origin) + ' · ' + (items ? items.length : 0) + '</span></div>' +
+                '<div class="filter-bar">' + bar + '</div>' +
+                gridHtml +
+            '</div>'
+        );
+        loadVisibleImages();
+    }
+
+    function renderAdult18View(unlocked, items, favs, visibleLimit) {
+        setTopbar('+18', unlocked ? ((items ? items.length : 0) + ' titulos') : 'Protegido por PIN');
+        setActiveSidebar('adult18');
+        if (!unlocked) {
+            el('view-container').innerHTML = (
+                '<div class="section-view view-fade">' +
+                    '<div class="section-page-header"><h1 class="section-page-title">+18 · Acceso Protegido</h1></div>' +
+                    '<div class="settings-panel" style="max-width:620px;margin:28px auto;">' +
+                        '<div class="settings-section-title">Control Parental Obligatorio</div>' +
+                        '<div class="settings-hint" style="margin-bottom:16px;">Ingresa tu PIN de 4 digitos para acceder al contenido exclusivamente para adultos (+18).</div>' +
+                        '<div class="form-group">' +
+                            '<label class="form-label" for="adult18-pin-input">PIN Parental (predeterminado: 0000)</label>' +
+                            '<input id="adult18-pin-input" class="form-input focusable" data-zone="content" type="password" maxlength="4" placeholder="****" value="">' +
+                        '</div>' +
+                        '<div class="form-actions">' +
+                            '<button class="btn-primary focusable" id="btn-unlock-adult18" data-zone="content" data-action="unlock-adult18-pin">Desbloquear +18</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>'
+            );
+            return;
+        }
+        var slice = (items || []).slice(0, visibleLimit || CFG.PAGE_SIZE);
+        var gridHtml = '';
+        var i;
+        if (slice.length === 0) {
+            gridHtml = '<div class="empty-state">No hay contenido +18 disponible en el catalogo actual.</div>';
+        } else {
+            gridHtml = '<div class="grid-track" id="active-grid-track">';
+            for (i = 0; i < slice.length; i++) {
+                gridHtml += buildCard(slice[i], { isFavorite: !!favs[slice[i].id], isPoster: !slice[i].isLive, rowIndex: Math.floor(i / 6), colIndex: i % 6 });
+            }
+            gridHtml += '</div>';
+        }
+        el('view-container').innerHTML = (
+            '<div class="section-view view-fade">' +
+                '<div class="section-page-header"><h1 class="section-page-title">+18 (Solo Adultos)</h1><button class="btn-secondary focusable" data-zone="content" data-action="lock-adult18">Bloquear ahora</button></div>' +
+                gridHtml +
+            '</div>'
+        );
+        loadVisibleImages();
+    }
+
     function showGlobalLoader(txt) {
         var lbl = el('global-loader-text');
         if (lbl) { lbl.textContent = txt || 'Cargando...'; }
@@ -1474,6 +1563,8 @@
         updateSearchResults: updateSearchResults,
         renderFavoritesView: renderFavoritesView,
         renderSimpleCollectionView: renderSimpleCollectionView,
+        renderNovelasView: renderNovelasView,
+        renderAdult18View: renderAdult18View,
         renderSettingsView: renderSettingsView,
         updateStatusBadges: updateStatusBadges,
         loadVisibleImages: loadVisibleImages,

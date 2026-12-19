@@ -3172,14 +3172,14 @@ body.pc-mode .av-player-object {
 }
 
 .nav-item {
-    height: 50px;
-    margin-bottom: 6px;
-    padding: 0 16px;
+    height: 44px;
+    margin-bottom: 4px;
+    padding: 0 14px;
     border: 2px solid transparent;
     border-left: 2px solid transparent;
-    border-radius: 12px;
+    border-radius: 10px;
     color: #D0D5E0;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 600;
 }
 

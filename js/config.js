@@ -116,22 +116,28 @@
     ];
 
     var VOD_GENRES = [
-        'Populares',
         'Estrenos',
-        'Tendencias',
-        'Clasicas',
+        'Populares',
         'Accion',
-        'Terror',
-        'Comedia',
-        'Romance',
-        'Ciencia Ficcion',
-        'Suspenso',
         'Aventura',
+        'Comedia',
+        'Terror',
+        'Suspenso',
+        'Ciencia Ficcion',
+        'Romance',
         'Drama',
+        'Fantasia',
         'Animacion',
         'Documentales',
-        'Infantil'
+        'Familiares'
     ];
+    var MOVIE_SORT_OPTIONS = [
+        { id: 'popularidad', label: 'Popularidad' },
+        { id: 'anio', label: 'Ano' },
+        { id: 'titulo', label: 'Titulo' },
+        { id: 'recientes', label: 'Recientes' }
+    ];
+    var NOVELA_ORIGINS = ['Todas', 'Peruanas', 'Mexicanas', 'Colombianas', 'Turcas', 'Otras'];
 
     var MODERN_VOD_TABS = [
         { id: 'popular', label: 'Populares', movieGenre: '', tvGenre: '' },
@@ -256,6 +262,8 @@
         COUNTRY_MAP: COUNTRY_MAP,
         LIVE_CATEGORIES: LIVE_CATEGORIES,
         VOD_GENRES: VOD_GENRES,
+        MOVIE_SORT_OPTIONS: MOVIE_SORT_OPTIONS,
+        NOVELA_ORIGINS: NOVELA_ORIGINS,
         MODERN_VOD_TABS: MODERN_VOD_TABS,
         VOD_LANGUAGES: VOD_LANGUAGES,
         VOD_YEARS: VOD_YEARS,

@@ -278,6 +278,7 @@
             remoteCatalogJsonUrl: '',
             parentalEnabled: false,
             parentalPin: '0000',
+            adultSectionVisible: false,
             preferredLang: 'es-MX',
             tmdbLang: 'es-MX',
             preferredQuality: 'auto', // 'max' | 'auto' | '720' | '480'
@@ -350,6 +351,7 @@
             remoteCatalogJsonUrl: typeof saved.remoteCatalogJsonUrl === 'string' ? saved.remoteCatalogJsonUrl : '',
             parentalEnabled: !!saved.parentalEnabled,
             parentalPin: (saved.parentalPin && /^\d{4}$/.test(String(saved.parentalPin))) ? String(saved.parentalPin) : '0000',
+            adultSectionVisible: !!saved.adultSectionVisible,
             preferredLang: lang,
             tmdbLang: lang,
             preferredQuality: qual,
