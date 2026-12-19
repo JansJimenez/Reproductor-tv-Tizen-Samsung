@@ -104,12 +104,21 @@
             var sep = baseTarget.indexOf('?') === -1 ? '?' : '&';
             target = baseTarget + sep + '_ts=' + Math.floor(new Date().getTime() / 60000);
         }
+        var coldStartTimer = null;
         try {
             var xhr = new XMLHttpRequest();
             xhr.open('GET', target, true);
-            xhr.timeout = 12000;
+            xhr.timeout = isRemoteHttp ? (CFG.REMOTE_COLD_START_TIMEOUT_MS || 120000) : 12000;
+            if (isRemoteHttp && typeof UI !== 'undefined' && UI && typeof UI.showToast === 'function') {
+                coldStartTimer = setTimeout(function () {
+                    if (xhr && xhr.readyState !== 4 && !Player.isActive()) {
+                        UI.showToast('Iniciando servidor remoto...');
+                    }
+                }, 2500);
+            }
             xhr.onreadystatechange = function () {
                 if (xhr.readyState !== 4) { return; }
+                if (coldStartTimer) { clearTimeout(coldStartTimer); coldStartTimer = null; }
                 if (xhr.status >= 200 && xhr.status < 300 || (xhr.status === 0 && xhr.responseText)) {
                     try {
                         var data = JSON.parse(xhr.responseText);
@@ -225,20 +234,47 @@
                                 }
                             }
                             if (rawItems.length > 0) {
-                                state.autonomousItems = rawItems.slice(0);
-                                indexCatalog(Parser.buildCatalog(applyParentalFilter(rawItems), isRemoteHttp ? 'Catalogo Remoto OTA' : 'Catalogo Autonomo Verificado'));
-                                if (typeof Store.saveCatalogCache === 'function') { Store.saveCatalogCache(rawItems); }
+                                var finalItems = rawItems;
+                                var localBase = (state.autonomousItems && state.autonomousItems.length > 0) ? state.autonomousItems : [];
+                                if (isRemoteHttp && localBase.length > 0) {
+                                    // Proteger el catalogo autonomo: un backend remoto parcial o recien reiniciado
+                                    // nunca debe reemplazar ni vaciar el catalogo autonomo verificado.
+                                    var isPartialRemote = (chs.length === 0 && localBase.length > 50) || (rawItems.length < Math.floor(localBase.length * 0.5));
+                                    if (isPartialRemote) {
+                                        var seenM = {};
+                                        var mergedR = [];
+                                        var rIdx;
+                                        for (rIdx = 0; rIdx < rawItems.length; rIdx++) {
+                                            if (rawItems[rIdx] && rawItems[rIdx].id && !seenM[rawItems[rIdx].id]) {
+                                                seenM[rawItems[rIdx].id] = true;
+                                                mergedR.push(rawItems[rIdx]);
+                                            }
+                                        }
+                                        for (rIdx = 0; rIdx < localBase.length; rIdx++) {
+                                            if (localBase[rIdx] && localBase[rIdx].id && !seenM[localBase[rIdx].id]) {
+                                                seenM[localBase[rIdx].id] = true;
+                                                mergedR.push(localBase[rIdx]);
+                                            }
+                                        }
+                                        finalItems = mergedR;
+                                    }
+                                }
+                                if (!isRemoteHttp || finalItems.length >= localBase.length) {
+                                    state.autonomousItems = finalItems.slice(0);
+                                }
+                                indexCatalog(Parser.buildCatalog(applyParentalFilter(finalItems), isRemoteHttp ? 'Catalogo Remoto OTA' : 'Catalogo Autonomo Verificado'));
+                                if (typeof Store.saveCatalogCache === 'function') { Store.saveCatalogCache(finalItems); }
                                 if (typeof Store.saveRemoteSyncMeta === 'function') {
                                     Store.saveRemoteSyncMeta({
                                         syncedAt: new Date().getTime(),
                                         generatedAt: incomingGen || new Date().getTime(),
                                         source: isRemoteHttp ? baseTarget : 'autonomous_bundle',
-                                        itemsCount: rawItems.length,
-                                        version: data.version || CFG.APP_VERSION || '8.0.0'
+                                        itemsCount: finalItems.length,
+                                        version: data.version || CFG.APP_VERSION || '10.3.5'
                                     });
                                 }
                                 refreshBadges();
-                                if (onDone) { onDone(true, rawItems.length, isNewer); }
+                                if (onDone) { onDone(true, finalItems.length, isNewer); }
                                 return;
                             }
                         }
@@ -246,10 +282,17 @@
                 }
                 if (onDone) { onDone(false, 0); }
             };
-            xhr.ontimeout = function () { if (onDone) { onDone(false, 0); } };
-            xhr.onerror = function () { if (onDone) { onDone(false, 0); } };
+            xhr.ontimeout = function () {
+                if (coldStartTimer) { clearTimeout(coldStartTimer); coldStartTimer = null; }
+                if (onDone) { onDone(false, 0); }
+            };
+            xhr.onerror = function () {
+                if (coldStartTimer) { clearTimeout(coldStartTimer); coldStartTimer = null; }
+                if (onDone) { onDone(false, 0); }
+            };
             xhr.send(null);
         } catch (ex) {
+            if (coldStartTimer) { clearTimeout(coldStartTimer); coldStartTimer = null; }
             if (onDone) { onDone(false, 0); }
         }
     }

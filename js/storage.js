@@ -274,7 +274,7 @@
             // En televisor Samsung fisico nunca usar 127.0.0.1/localhost por defecto
             resolverUrl: isTizenUA() ? '' : (CFG.DEFAULT_RESOLVER_URL || 'http://127.0.0.1:8000'),
             operationMode: 'auto', // 'auto' | 'autonomous' | 'local' | 'remote'
-            remoteBackendUrl: '',
+            remoteBackendUrl: CFG.DEFAULT_REMOTE_BACKEND_URL || 'https://tizenstream-backend.onrender.com',
             remoteCatalogJsonUrl: '',
             parentalEnabled: false,
             parentalPin: '0000',

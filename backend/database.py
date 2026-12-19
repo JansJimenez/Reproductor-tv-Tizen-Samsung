@@ -2265,3 +2265,193 @@ def get_inventory_report() -> Dict[str, Any]:
             }
         finally:
             conn.close()
+
+
+def seed_from_autonomous_catalog(json_path: str) -> Dict[str, int]:
+    """
+    Hidrata SQLite en una sola transaccion desde data/autonomous_catalog.json cuando la base
+    nace vacia (p. ej. almacenamiento efimero de Render Free tras cold start o reinicio).
+    No sobrescribe registros existentes si la DB ya esta poblada.
+    """
+    if not json_path or not os.path.exists(json_path):
+        return {"channels": 0, "movies": 0, "series": 0, "episodes": 0, "skipped": 1}
+    stats_now = get_db_stats()
+    if int(stats_now.get("channels_total", 0)) >= 100 and int(stats_now.get("movies_playable", 0)) >= 50:
+        return {"channels": 0, "movies": 0, "series": 0, "episodes": 0, "skipped": 1}
+
+    with open(json_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    now = int(time.time())
+    ch_cnt = 0
+    mv_cnt = 0
+    sr_cnt = 0
+    ep_cnt = 0
+
+    with _DB_LOCK:
+        conn = get_conn()
+        try:
+            for c in data.get("channels", []):
+                cid = str(c.get("id") or "").strip()
+                url = str(c.get("url") or "").strip()
+                if not cid or not url:
+                    continue
+                name = str(c.get("title") or "Canal").strip()
+                cc = str(c.get("countryCode") or "INT").upper()
+                bucket = str(c.get("liveCategory") or "entretenimiento").lower()
+                lang = str(c.get("language") or "es-419")
+                norm = re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO channels
+                    (id, display_name, normalized_name, logo_url, country_code, language_code, live_bucket,
+                     enabled, is_nsfw, latam_eligible, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, 1, ?)
+                    """,
+                    (cid, name, norm, str(c.get("logo") or ""), cc, lang, bucket, now),
+                )
+                mirrors = c.get("mirrors") or [url]
+                for m_url in mirrors[:6]:
+                    mu = str(m_url or "").strip()
+                    if not mu:
+                        continue
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO streams
+                        (entity_type, entity_id, url, format, status, validation_state, score, is_geo_blocked)
+                        VALUES ('channel', ?, ?, 'HLS', 'active', ?, ?, 0)
+                        """,
+                        (cid, mu, str(c.get("validationState") or "spec_compatible"), float(c.get("stabilityScore") or 85.0)),
+                    )
+                ch_cnt += 1
+
+            for m in data.get("movies", []):
+                mid = str(m.get("id") or "").strip()
+                mirrors = m.get("mirrors") or []
+                if not mid or not mirrors:
+                    continue
+                genres_json = json.dumps([str(m.get("category") or "Cine")], ensure_ascii=False)
+                lang_v = str(m.get("language") or "Espanol Latino")
+                title_m = str(m.get("title") or "Pelicula")
+                norm_m = re.sub(r"[^a-z0-9]+", " ", title_m.lower()).strip() or mid.lower()
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO movies
+                    (id, tmdb_id, title, normalized_title, year, runtime_min, poster_url, backdrop_url, synopsis, rating,
+                     genres_json, languages_json, lang_variant, license, content_kind, is_playable, enabled, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'feature_film', 1, 1, ?)
+                    """,
+                    (
+                        mid,
+                        m.get("tmdb_id"),
+                        title_m,
+                        norm_m,
+                        str(m.get("year") or ""),
+                        int(m.get("runtime") or 0),
+                        str(m.get("poster") or ""),
+                        str(m.get("backdrop") or ""),
+                        str(m.get("description") or ""),
+                        str(m.get("rating") or ""),
+                        genres_json,
+                        json.dumps([lang_v], ensure_ascii=False),
+                        lang_v,
+                        str(m.get("license") or "Dominio Publico"),
+                        now,
+                    ),
+                )
+                for mr in mirrors[:4]:
+                    mu = str((mr.get("url") if isinstance(mr, dict) else mr) or "").strip()
+                    if not mu:
+                        continue
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO streams
+                        (entity_type, entity_id, url, format, server_name, language, status, validation_state, score)
+                        VALUES ('movie', ?, ?, ?, ?, ?, 'active', 'spec_compatible', 88.0)
+                        """,
+                        (
+                            mid,
+                            mu,
+                            str((mr.get("format") if isinstance(mr, dict) else "MP4") or "MP4"),
+                            str((mr.get("server") if isinstance(mr, dict) else "Verificado") or "Verificado"),
+                            lang_v,
+                        ),
+                    )
+                mv_cnt += 1
+
+            for is_an, key in ((0, "series"), (1, "anime")):
+                for s in data.get(key, []):
+                    sid = str(s.get("id") or "").strip()
+                    seasons = s.get("seasons") or []
+                    if not sid or not seasons:
+                        continue
+                    genres_json = json.dumps([str(s.get("category") or ("Animacion" if is_an else "Series"))], ensure_ascii=False)
+                    lang_v = str(s.get("language") or "Espanol Latino")
+                    title_s = str(s.get("title") or "Serie")
+                    norm_s = re.sub(r"[^a-z0-9]+", " ", title_s.lower()).strip() or sid.lower()
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO series
+                        (id, tmdb_id, title, normalized_title, year, poster_url, backdrop_url, synopsis, genres_json,
+                         languages_json, lang_variant, license, is_anime, content_kind, is_playable, enabled, updated_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'series', 1, 1, ?)
+                        """,
+                        (
+                            sid,
+                            s.get("tmdb_id"),
+                            title_s,
+                            norm_s,
+                            str(s.get("year") or ""),
+                            str(s.get("poster") or ""),
+                            str(s.get("backdrop") or ""),
+                            str(s.get("description") or ""),
+                            genres_json,
+                            json.dumps([lang_v], ensure_ascii=False),
+                            lang_v,
+                            str(s.get("license") or "Dominio Publico"),
+                            is_an,
+                            now,
+                        ),
+                    )
+                    sr_cnt += 1
+                    for sn in seasons:
+                        snum = int(sn.get("season") or 1)
+                        for ep in sn.get("episodes") or []:
+                            enum = int(ep.get("episode") or 1)
+                            eid = f"{sid}_s{snum}e{enum}"
+                            ep_mirrors = ep.get("mirrors") or []
+                            if not ep_mirrors:
+                                continue
+                            conn.execute(
+                                """
+                                INSERT OR IGNORE INTO episodes
+                                (id, series_id, season_number, episode_number, title)
+                                VALUES (?, ?, ?, ?, ?)
+                                """,
+                                (eid, sid, snum, enum, str(ep.get("title") or f"Episodio {enum}")),
+                            )
+                            for emr in ep_mirrors[:3]:
+                                emu = str((emr.get("url") if isinstance(emr, dict) else emr) or "").strip()
+                                if not emu:
+                                    continue
+                                conn.execute(
+                                    """
+                                    INSERT OR IGNORE INTO streams
+                                    (entity_type, entity_id, url, format, server_name, language, status, validation_state, score)
+                                    VALUES ('episode', ?, ?, ?, ?, ?, 'active', 'spec_compatible', 86.0)
+                                    """,
+                                    (
+                                        eid,
+                                        emu,
+                                        str((emr.get("format") if isinstance(emr, dict) else "MP4") or "MP4"),
+                                        str((emr.get("server") if isinstance(emr, dict) else "Verificado") or "Verificado"),
+                                        lang_v,
+                                    ),
+                                )
+                            ep_cnt += 1
+
+            conn.commit()
+        finally:
+            conn.close()
+
+    return {"channels": ch_cnt, "movies": mv_cnt, "series": sr_cnt, "episodes": ep_cnt, "skipped": 0}

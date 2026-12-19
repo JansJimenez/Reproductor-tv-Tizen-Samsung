@@ -1791,17 +1791,33 @@
     }
 
     // Sincroniza configuracion segura y fuentes agregadas en el Panel Admin (/admin) sin reinstalar .wgt
+    function isRemoteCloudBackend(u) {
+        var s = String(u || '').toLowerCase();
+        return /^https:\/\//.test(s) && s.indexOf('127.0.0.1') === -1 && s.indexOf('localhost') === -1 && s.indexOf('192.168.') === -1 && s.indexOf('10.') === -1;
+    }
+
     function loadClientConfig(resolverUrl, onSuccess, onError) {
         var base = trimStr(resolverUrl).replace(/\/+$/, '');
         if (!base) {
             if (onError) { onError('Sin backend configurado'); }
             return;
         }
+        var isRemote = isRemoteCloudBackend(base);
+        var wakeTimer = null;
+        if (isRemote) {
+            wakeTimer = setTimeout(function () {
+                if (window.TizenStream.UI && typeof window.TizenStream.UI.showToast === 'function') {
+                    window.TizenStream.UI.showToast('Iniciando servidor remoto\u2026');
+                }
+            }, 2500);
+        }
+        function clearWake() { if (wakeTimer) { clearTimeout(wakeTimer); wakeTimer = null; } }
         var xhr = new XMLHttpRequest();
         xhr.open('GET', base + '/api/client-config', true);
-        xhr.timeout = 4500;
+        xhr.timeout = isRemote ? (CFG.REMOTE_COLD_START_TIMEOUT_MS || 120000) : 4500;
         xhr.onreadystatechange = function () {
             if (xhr.readyState !== 4) { return; }
+            clearWake();
             if (xhr.status >= 200 && xhr.status < 300) {
                 try {
                     onSuccess(JSON.parse(xhr.responseText));
@@ -1812,8 +1828,8 @@
                 onError('HTTP ' + (xhr.status || '0'));
             }
         };
-        xhr.ontimeout = function () { if (onError) { onError('Timeout client-config'); } };
-        xhr.onerror = function () { if (onError) { onError('Backend no disponible'); } };
+        xhr.ontimeout = function () { clearWake(); if (onError) { onError('Timeout client-config'); } };
+        xhr.onerror = function () { clearWake(); if (onError) { onError('Backend no disponible'); } };
         try { xhr.send(null); } catch (e2) { if (onError) { onError(e2.message); } }
     }
 

@@ -236,8 +236,10 @@
         TIMEZONE_OPTIONS: TIMEZONE_OPTIONS,
         OSD_TIMEOUT_MS: 4000,
         FAILOVER_TIMEOUT_MS: 30000,
+        REMOTE_COLD_START_TIMEOUT_MS: 120000, // 120s exclusivos para arranque en frio de Render Free
         RESOLVER_TIMEOUT_MS: 45000,
         DEFAULT_RESOLVER_URL: 'http://127.0.0.1:8000',
+        DEFAULT_REMOTE_BACKEND_URL: 'https://tizenstream-backend.onrender.com',
         OFFLINE_TTL_MS: 12 * 3600 * 1000, // 12 horas
         SEEK_STEP_MS: 10000,
         HERO_ROTATE_MS: 9000,

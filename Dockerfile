@@ -8,6 +8,7 @@ COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 
 COPY backend ./backend
+COPY data/autonomous_catalog.json ./data/autonomous_catalog.json
 
 # Variables recomendadas (definir ADMIN_PASSWORD y TMDB_API_KEY en el panel del proveedor cloud; nunca en el repo)
 ENV PORT=8000

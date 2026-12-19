@@ -84,9 +84,32 @@ def run_suite():
     print(f"[PASS] UE-1. /api/v1/remux/capabilities OK (ffmpeg={cap['ffmpeg_available']}, slots={cap['free_slots']})")
     passed += 1
 
-    r_ssrf = client.post("/api/v1/remux/start", json={"url": "http://169.254.169.254/latest/meta-data/", "mode": "copy"})
+    r_unauth = client.post("/api/v1/remux/start", json={"url": "https://example.org/a.m3u8", "mode": "copy"})
+    assert r_unauth.status_code == 401, f"Remux debe exigir autorizacion (401), recibido: {r_unauth.status_code}"
+    admin_tok = resolver_server._issue_admin_token()
+    auth_hdr = {"X-Admin-Token": admin_tok}
+    r_ssrf = client.post("/api/v1/remux/start", headers=auth_hdr, json={"url": "http://169.254.169.254/latest/meta-data/", "mode": "copy"})
     assert r_ssrf.status_code == 403, f"SSRF debe bloquear metadatos cloud: {r_ssrf.status_code}"
-    print("[PASS] UE-2. /api/v1/remux/start bloquea SSRF (403) OK")
+    print("[PASS] UE-2. /api/v1/remux/start exige autorizacion (401) y bloquea SSRF (403) OK")
+    passed += 1
+
+    # Prueba real de remuxeo FFmpeg con fuente abierta autorizada (ATV+ Peru HLS)
+    import time as _t
+    auto_cat = json.load(open(os.path.join(ROOT, "data", "autonomous_catalog.json"), encoding="utf-8"))
+    real_ch = next((c for c in auto_cat.get("channels", []) if "atv+" in (c.get("title") or "").lower()), auto_cat["channels"][0])
+    r_remux = client.post("/api/v1/remux/start", headers=auth_hdr, json={"url": real_ch["url"], "mode": "copy"})
+    assert r_remux.status_code == 200 and r_remux.json().get("ok"), f"Remux real fallo: {r_remux.text}"
+    jid = r_remux.json()["job_id"]
+    m3u8_ok = False
+    for _ in range(16):
+        _t.sleep(0.5)
+        r_m3u = client.get(f"/api/v1/remux/{jid}/index.m3u8")
+        if r_m3u.status_code == 200 and "#EXTM3U" in r_m3u.text:
+            m3u8_ok = True
+            break
+    r_stop = client.delete(f"/api/v1/remux/{jid}", headers=auth_hdr)
+    assert m3u8_ok and r_stop.status_code == 200 and r_stop.json().get("ok")
+    print(f"[PASS] UE-2B. Remuxeo FFmpeg REAL sobre '{real_ch['title']}' -> HLS #EXTM3U generado y detenido OK")
     passed += 1
 
     r_inc1 = client.get("/api/v1/sync/incremental?since=0")
@@ -107,7 +130,7 @@ def run_suite():
             browser = p.chromium.launch(headless=True)
             ctx = browser.new_context(viewport={"width": 1920, "height": 1080})
             page = ctx.new_page()
-            page.add_init_script("localStorage.setItem('ts_ota_state_v10', JSON.stringify({postponedVersion:'2026.12.18.4'}));")
+            page.route("**/version.json*", lambda route: route.abort())
             page.on("pageerror", lambda e: page_errors.append(str(e)))
 
             page.goto(f"{base}/index.html", wait_until="domcontentloaded", timeout=20000)
@@ -180,7 +203,7 @@ def run_suite():
     finally:
         httpd.shutdown()
 
-    print(f"\nUNIVERSAL ENGINE TEST SUMMARY: {passed}/6 PASSED (0 pageerrors)")
+    print(f"\nUNIVERSAL ENGINE TEST SUMMARY: {passed}/7 PASSED (0 pageerrors)")
 
 
 if __name__ == "__main__":

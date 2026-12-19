@@ -43,7 +43,7 @@ def run_suite():
         browser = p.chromium.launch(headless=True)
         ctx = browser.new_context(viewport={"width": 1920, "height": 1080})
         page = ctx.new_page()
-        page.add_init_script("localStorage.setItem('ts_ota_state_v10', JSON.stringify({postponedVersion:'2026.12.18.4'}));")
+        page.route("**/version.json*", lambda route: route.abort())
         page.on("pageerror", lambda err: page_errors.append(str(err)))
 
         # 1. Inicio autonomo sin backend

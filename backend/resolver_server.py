@@ -74,7 +74,8 @@ def _load_dotenv_file() -> None:
 
 _load_dotenv_file()
 
-app = FastAPI(title="TizenStream OTT Backend", version="10.1.0")
+BACKEND_VERSION = "10.3.5"
+app = FastAPI(title="TizenStream OTT Backend", version=BACKEND_VERSION)
 _SERVER_START_TIME = time.time()
 _ALLOW_LOCAL_MEDIA_SERVERS = os.environ.get("ALLOW_LOCAL_MEDIA_SERVERS", "0").strip() == "1"
 
@@ -572,11 +573,38 @@ def _require_admin(request: Request) -> None:
         raise HTTPException(status_code=401, detail="Autenticacion de administrador requerida.")
 
 
+def _resolve_public_url(request: Optional[Request], lan_ips: List[str]) -> str:
+    env_url = (os.environ.get("RENDER_EXTERNAL_URL") or os.environ.get("PUBLIC_BASE_URL") or "").strip().rstrip("/")
+    if env_url:
+        return env_url
+    if request is not None:
+        host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").strip()
+        proto = (request.headers.get("x-forwarded-proto") or request.url.scheme or "http").strip()
+        if host and ("onrender.com" in host.lower() or proto == "https"):
+            return f"https://{host}"
+    return f"http://{lan_ips[0]}:8000" if lan_ips else ""
+
+
+def _ensure_autonomous_seed_on_ephemeral_boot() -> Dict[str, int]:
+    root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cand = os.path.join(root_dir, "data", "autonomous_catalog.json")
+    if os.path.exists(cand):
+        return db.seed_from_autonomous_catalog(cand)
+    return {"channels": 0, "movies": 0, "series": 0, "episodes": 0, "skipped": 1}
+
+
 @app.on_event("startup")
 async def on_startup() -> None:
     _ensure_secure_admin_password()
     db.init_db()
     db.seed_from_catalog_json(catalog_manager.load_catalog())
+    # Hidratar SQLite automaticamente si arranca vacia (almacenamiento efimero Render Free)
+    try:
+        seed_res = _ensure_autonomous_seed_on_ephemeral_boot()
+        if not seed_res.get("skipped"):
+            logger.info("Autoseed desde autonomous_catalog.json completado: %s", seed_res)
+    except Exception as exc_seed:
+        logger.warning("Autoseed omitido: %s", exc_seed)
     sync_scheduler.start_scheduler()
 
 
@@ -587,22 +615,30 @@ async def on_shutdown() -> None:
 
 
 @app.get("/api/health")
-async def health_check() -> Dict[str, Any]:
-    cat = catalog_manager.load_catalog()
-    total = len(cat["movies"]) + len(cat["series"]) + len(cat["anime"]) + len(cat["channels_24_7"])
+async def health_check(request: Request) -> Dict[str, Any]:
+    db_stats = db.get_db_stats()
+    total = (
+        int(db_stats.get("channels_total", 0))
+        + int(db_stats.get("movies_playable", 0))
+        + int(db_stats.get("series_playable", 0))
+    )
     _, tmdb_src = _get_protected_tmdb_key()
     omdb_ok = bool((os.environ.get("OMDB_API_KEY") or _load_admin_config().get("omdb_api_key") or "").strip())
     lan_ips = _detect_lan_ips()
+    rec_url = _resolve_public_url(request, lan_ips)
+    is_render = bool(os.environ.get("RENDER") or os.environ.get("RENDER_EXTERNAL_URL"))
     return {
         "status": "ok",
         "service": "TizenStream OTT Backend",
-        "version": "8.0.0",
+        "version": BACKEND_VERSION,
         "uptime_seconds": int(time.time() - _SERVER_START_TIME),
         "lan_ips": lan_ips,
-        "recommended_tv_url": f"http://{lan_ips[0]}:8000" if lan_ips else "",
+        "recommended_tv_url": rec_url,
+        "storage_mode": "ephemeral_auto_reseed" if is_render else "persistent_local",
         "catalog_count": total,
-        "db_stats": db.get_db_stats(),
+        "db_stats": db_stats,
         "adapters": adapter_registry.list_registered_types(),
+        "ffmpeg_available": bool(ffmpeg_service.find_ffmpeg()),
         "ffprobe_available": bool(media_validator.find_ffprobe()),
         "ffprobe_path": media_validator.find_ffprobe() or "",
         "tmdb_configured": tmdb_src != "none",
@@ -615,23 +651,25 @@ async def health_check() -> Dict[str, Any]:
 
 
 @app.get("/api/system/health")
-async def system_health() -> JSONResponse:
-    """Panel de salud del sistema v6.0: uptime, DB, backups, logs rotativos, FFprobe y red LAN."""
+async def system_health(request: Request) -> JSONResponse:
+    """Panel de salud del sistema: uptime, DB, backups, logs rotativos, FFmpeg/FFprobe y red."""
     db_path = db.get_db_path()
     db_size_kb = round(os.path.getsize(db_path) / 1024.0, 1) if os.path.exists(db_path) else 0.0
     log_size_kb = round(os.path.getsize(_LOG_FILE) / 1024.0, 1) if os.path.exists(_LOG_FILE) else 0.0
     lan_ips = _detect_lan_ips()
+    rec_url = _resolve_public_url(request, lan_ips)
     return JSONResponse(
         {
             "ok": True,
-            "version": "8.0.0",
+            "version": BACKEND_VERSION,
             "uptime_seconds": int(time.time() - _SERVER_START_TIME),
             "lan_ips": lan_ips,
-            "recommended_tv_url": f"http://{lan_ips[0]}:8000" if lan_ips else "",
+            "recommended_tv_url": rec_url,
             "db_size_kb": db_size_kb,
             "log_size_kb": log_size_kb,
             "backups_count": len(db.list_backups()),
             "last_valid_catalog": db.get_setting("last_valid_catalog_meta", {}),
+            "ffmpeg_available": bool(ffmpeg_service.find_ffmpeg()),
             "ffprobe_available": bool(media_validator.find_ffprobe()),
             "adapters_count": len(adapter_registry.list_registered_types()),
             "db_stats": db.get_db_stats(),
@@ -2482,6 +2520,7 @@ async def v1_remux_capabilities() -> JSONResponse:
 
 @app.post("/api/v1/remux/start")
 async def v1_remux_start(request: Request) -> JSONResponse:
+    _require_admin(request)
     client_ip = request.client.host if request.client else "unknown"
     if not _check_rate_limit(client_ip, max_req=15):
         return JSONResponse({"ok": False, "error": "Limite de solicitudes excedido (rate limit)."}, status_code=429)
@@ -2513,7 +2552,8 @@ async def v1_remux_file(job_id: str, filename: str) -> Response:
 
 
 @app.delete("/api/v1/remux/{job_id}")
-async def v1_remux_stop(job_id: str) -> JSONResponse:
+async def v1_remux_stop(job_id: str, request: Request) -> JSONResponse:
+    _require_admin(request)
     stopped = ffmpeg_service.stop_job(job_id)
     return JSONResponse({"ok": stopped, "job_id": job_id})
 
@@ -2549,8 +2589,20 @@ async def v1_sync_incremental(
         },
         "data": data,
     }
-    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    etag = '"' + hashlib.sha256(raw).hexdigest()[:24] + '"'
+    etag_basis = {
+        "incremental": since > 0,
+        "since": since,
+        "counts": payload["counts"],
+        "channels": len(data.get("channels", [])),
+        "movies": len(data.get("movies", [])),
+        "series": len(data.get("series", [])),
+        "first_ch": (data.get("channels") or [{}])[0].get("id") if data.get("channels") else "",
+        "last_ch": (data.get("channels") or [{}])[-1].get("id") if data.get("channels") else "",
+        "first_mv": (data.get("movies") or [{}])[0].get("id") if data.get("movies") else "",
+        "last_mv": (data.get("movies") or [{}])[-1].get("id") if data.get("movies") else "",
+    }
+    etag = '"' + hashlib.sha256(json.dumps(etag_basis, sort_keys=True).encode("utf-8")).hexdigest()[:24] + '"'
     if request.headers.get("if-none-match") == etag:
         return Response(status_code=304, headers={"ETag": etag})
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return Response(content=raw, media_type="application/json", headers={"ETag": etag, "Cache-Control": "public, max-age=60"})

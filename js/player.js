@@ -131,7 +131,7 @@
 
     function hasAVPlay() {
         return typeof window.webapis !== 'undefined' &&
-               typeof window.webapis.avplay !== 'undefined';
+            typeof window.webapis.avplay !== 'undefined';
     }
 
     function formatTime(ms) {
@@ -217,7 +217,7 @@
 
     function abortResolverXhr() {
         if (state.resolverXhr) {
-            try { state.resolverXhr.abort(); } catch (e) {}
+            try { state.resolverXhr.abort(); } catch (e) { }
             state.resolverXhr = null;
         }
     }
@@ -234,7 +234,7 @@
             xhr.timeout = 4000;
             xhr.setRequestHeader('Content-Type', 'application/json');
             xhr.send(JSON.stringify({ url: safeUrl, error: String(errText || 'error') }));
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function adjustVolume(delta) {
@@ -245,7 +245,7 @@
                 var tvVol = window.tizen.tvaudiocontrol.getVolume();
                 if (window.TizenStream.UI) { window.TizenStream.UI.showToast('Volumen: ' + tvVol + '%'); }
                 return;
-            } catch (e) {}
+            } catch (e) { }
         }
         var v = el('html5-player');
         if (v) {
@@ -262,7 +262,7 @@
                 window.tizen.tvaudiocontrol.setMute(!muted);
                 if (window.TizenStream.UI) { window.TizenStream.UI.showToast(!muted ? 'Silenciado' : 'Audio activado'); }
                 return;
-            } catch (e) {}
+            } catch (e) { }
         }
         var v = el('html5-player');
         if (v) {
@@ -384,7 +384,7 @@
                 try {
                     var errJson = JSON.parse(xhr.responseText);
                     if (errJson && errJson.detail) { detail = errJson.detail; }
-                } catch (e2) {}
+                } catch (e2) { }
                 tryNextMirror(detail);
             }
         };
@@ -411,32 +411,48 @@
         }
     }
 
+    function isRemoteCloudUrl(u) {
+        var s = String(u || '').toLowerCase();
+        return /^https:\/\//.test(s) && s.indexOf('127.0.0.1') === -1 && s.indexOf('localhost') === -1 && s.indexOf('192.168.') === -1 && s.indexOf('10.') === -1;
+    }
+
     function testResolverHealth(baseUrl, onSuccess, onError) {
         var base = normalizeBaseUrl(baseUrl || state.resolverBaseUrl);
         if (!base) {
             if (onError) { onError('Ingresa la URL del Servidor Resolver.'); }
             return;
         }
+        var isRemote = isRemoteCloudUrl(base);
+        var wakeTimer = null;
+        if (isRemote) {
+            wakeTimer = setTimeout(function () {
+                if (window.TizenStream.UI && typeof window.TizenStream.UI.showToast === 'function') {
+                    window.TizenStream.UI.showToast('Iniciando servidor remoto\u2026');
+                }
+            }, 2500);
+        }
+        function clearWake() { if (wakeTimer) { clearTimeout(wakeTimer); wakeTimer = null; } }
         var xhr = new XMLHttpRequest();
         xhr.open('GET', base + '/api/health', true);
-        xhr.timeout = 6000;
+        xhr.timeout = isRemote ? (CFG.REMOTE_COLD_START_TIMEOUT_MS || 120000) : 6000;
         xhr.onreadystatechange = function () {
             if (xhr.readyState === 4) {
+                clearWake();
                 if (xhr.status >= 200 && xhr.status < 300) {
                     try {
                         var res = JSON.parse(xhr.responseText);
                         if (res && res.status === 'ok') {
-                            if (onSuccess) { onSuccess('En linea (' + base + ')'); }
+                            if (onSuccess) { onSuccess('En linea v' + (res.version || '') + ' (' + base + ')'); }
                             return;
                         }
-                    } catch (e) {}
+                    } catch (e) { }
                 }
                 if (onError) { onError('Desconectado (' + base + ')'); }
             }
         };
-        xhr.ontimeout = function () { if (onError) { onError('Sin respuesta (timeout)'); } };
-        xhr.onerror = function () { if (onError) { onError('Desconectado o bloqueado'); } };
-        try { xhr.send(null); } catch (ex) { if (onError) { onError(ex.message); } }
+        xhr.ontimeout = function () { clearWake(); if (onError) { onError('Sin respuesta (timeout)'); } };
+        xhr.onerror = function () { clearWake(); if (onError) { onError('Desconectado o bloqueado'); } };
+        try { xhr.send(null); } catch (ex) { clearWake(); if (onError) { onError(ex.message); } }
     }
 
     function clearFailoverTimer() {
@@ -943,7 +959,7 @@
                     dash.setQualityFor('video', levelIndex, true);
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function applyQualityChoice(mode, levelIndex, silent) {
@@ -962,7 +978,7 @@
             state.selectedQualityMode = 'auto';
             state.activeQualityLabel = 'Auto';
             if (state.engine === 'avplay' && hasAVPlay()) {
-                try { window.webapis.avplay.setStreamingProperty('ADAPTIVE_INFO', getAvPlayAdaptiveString('auto', null)); } catch (e1) {}
+                try { window.webapis.avplay.setStreamingProperty('ADAPTIVE_INFO', getAvPlayAdaptiveString('auto', null)); } catch (e1) { }
             } else if (state.hlsInstance) {
                 state.hlsInstance.currentLevel = -1;
             } else if (state.dashInstance) {
@@ -973,7 +989,7 @@
             var top = state.qualityLevels.length > 0 ? state.qualityLevels[0] : null;
             state.activeQualityLabel = top ? top.shortLabel : 'Max';
             if (state.engine === 'avplay' && hasAVPlay()) {
-                try { window.webapis.avplay.setStreamingProperty('ADAPTIVE_INFO', getAvPlayAdaptiveString('max', top)); } catch (e2) {}
+                try { window.webapis.avplay.setStreamingProperty('ADAPTIVE_INFO', getAvPlayAdaptiveString('max', top)); } catch (e2) { }
             } else if (state.hlsInstance && top) {
                 state.hlsInstance.currentLevel = top.levelIndex;
             } else if (state.dashInstance && top) {
@@ -983,7 +999,7 @@
             state.selectedQualityMode = 'level:' + chosenObj.levelIndex;
             state.activeQualityLabel = chosenObj.shortLabel;
             if (state.engine === 'avplay' && hasAVPlay()) {
-                try { window.webapis.avplay.setStreamingProperty('ADAPTIVE_INFO', getAvPlayAdaptiveString('level', chosenObj)); } catch (e3) {}
+                try { window.webapis.avplay.setStreamingProperty('ADAPTIVE_INFO', getAvPlayAdaptiveString('level', chosenObj)); } catch (e3) { }
             } else if (state.hlsInstance) {
                 state.hlsInstance.currentLevel = chosenObj.levelIndex;
             } else if (state.dashInstance) {
@@ -1093,24 +1109,24 @@
                 error_message: String(message || '').slice(0, 260),
                 device_info: (typeof navigator !== 'undefined' && navigator.userAgent) ? String(navigator.userAgent).slice(0, 140) : ''
             }));
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function cleanupAVPlay() {
         if (!hasAVPlay()) { return; }
-        try { window.webapis.avplay.setListener({}); } catch (e0) {}
+        try { window.webapis.avplay.setListener({}); } catch (e0) { }
         try {
             var st = window.webapis.avplay.getState();
             if (st === 'PLAYING' || st === 'PAUSED' || st === 'READY') {
                 window.webapis.avplay.stop();
             }
-        } catch (e) {}
+        } catch (e) { }
         try {
             var st2 = window.webapis.avplay.getState();
             if (st2 !== 'NONE') {
                 window.webapis.avplay.close();
             }
-        } catch (e2) {}
+        } catch (e2) { }
     }
 
     function loadAVPlayTracks() {
@@ -1125,7 +1141,7 @@
             for (i = 0; i < list.length; i++) {
                 var tr = list[i];
                 var info = {};
-                try { info = tr.extra_info ? JSON.parse(tr.extra_info) : {}; } catch (e) {}
+                try { info = tr.extra_info ? JSON.parse(tr.extra_info) : {}; } catch (e) { }
                 var rawLang = info.language || info.track_lang || '';
                 var rawName = info.name || info.label || '';
                 var classified = classifyTrackLanguage(rawLang, rawName);
@@ -1148,12 +1164,12 @@
                 var preferredIdx = findPreferredAudioTrackIndex(state.audioTracks);
                 if (preferredIdx >= 0) {
                     state.selectedAudio = preferredIdx;
-                    try { window.webapis.avplay.setSelectTrack('AUDIO', preferredIdx); } catch (selErr) {}
+                    try { window.webapis.avplay.setSelectTrack('AUDIO', preferredIdx); } catch (selErr) { }
                 } else {
                     state.selectedAudio = state.audioTracks[0].index;
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function startAVPlay(url, isFailoverRetry) {
@@ -1177,10 +1193,10 @@
         try {
             window.webapis.avplay.open(url);
             window.webapis.avplay.setDisplayRect(0, 0, 1920, 1080);
-            try { window.webapis.avplay.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e1) {}
-            try { window.webapis.avplay.setTimeoutForBuffering(6); } catch (e2) {}
-            try { window.webapis.avplay.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 3); } catch (e2b) {}
-            try { window.webapis.avplay.setStreamingProperty('ADAPTIVE_INFO', getAvPlayAdaptiveString(state.preferredQuality || 'auto', null)); } catch (e3) {}
+            try { window.webapis.avplay.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e1) { }
+            try { window.webapis.avplay.setTimeoutForBuffering(6); } catch (e2) { }
+            try { window.webapis.avplay.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 3); } catch (e2b) { }
+            try { window.webapis.avplay.setStreamingProperty('ADAPTIVE_INFO', getAvPlayAdaptiveString(state.preferredQuality || 'auto', null)); } catch (e3) { }
 
             window.webapis.avplay.setListener({
                 onbufferingstart: function () {
@@ -1216,7 +1232,7 @@
                     if (!state.currentItem.isLive && showNextEpisodeCard()) {
                         return;
                     }
-                    try { window.webapis.avplay.stop(); } catch (e) {}
+                    try { window.webapis.avplay.stop(); } catch (e) { }
                     state.isPaused = true;
                     updatePlayPauseUI();
                     showOSD(true);
@@ -1256,7 +1272,7 @@
                 loadAVPlayTracks();
                 loadAVPlayQualityLevels();
                 if (!state.currentItem.isLive && state.resumeMs > 5000 && state.durationMs > state.resumeMs + 5000) {
-                    try { window.webapis.avplay.seekTo(state.resumeMs); } catch (se) {}
+                    try { window.webapis.avplay.seekTo(state.resumeMs); } catch (se) { }
                 }
                 window.webapis.avplay.play();
                 updateOSDMeta();
@@ -1280,11 +1296,11 @@
     function cleanupHTML5() {
         var v = el('html5-player');
         if (state.hlsInstance) {
-            try { state.hlsInstance.destroy(); } catch (e) {}
+            try { state.hlsInstance.destroy(); } catch (e) { }
             state.hlsInstance = null;
         }
         if (state.dashInstance) {
-            try { state.dashInstance.reset(); } catch (eDash) {}
+            try { state.dashInstance.reset(); } catch (eDash) { }
             state.dashInstance = null;
         }
         if (v) {
@@ -1292,7 +1308,7 @@
                 v.pause();
                 v.removeAttribute('src');
                 v.load();
-            } catch (e2) {}
+            } catch (e2) { }
         }
     }
 
@@ -1308,7 +1324,7 @@
             if (!state.active) { return; }
             state.durationMs = isFinite(videoEl.duration) ? (videoEl.duration * 1000) : 0;
             if (!state.currentItem.isLive && state.resumeMs > 5000 && state.durationMs > state.resumeMs + 5000) {
-                try { videoEl.currentTime = state.resumeMs / 1000; } catch (e) {}
+                try { videoEl.currentTime = state.resumeMs / 1000; } catch (e) { }
                 state.resumeMs = 0;
             }
             updateProgressUI();
@@ -1396,7 +1412,7 @@
                         fastSwitchEnabled: true
                     }
                 });
-            } catch (dashCfgErr) {}
+            } catch (dashCfgErr) { }
 
             dash.on(window.dashjs.MediaPlayer.events.STREAM_INITIALIZED, function () {
                 hideLoader();
@@ -1423,7 +1439,7 @@
                         var tcl = classifyTrackLanguage(tTracks[ti].lang, tTracks[ti].id);
                         state.subtitleTracks.push({ index: ti, langKey: tcl.key, label: tcl.label, rawTrack: tTracks[ti] });
                     }
-                } catch (trErr) {}
+                } catch (trErr) { }
                 showOSD(true);
             });
 
@@ -1451,7 +1467,7 @@
                 hideLoader();
                 loadHlsQualityLevels(hls);
                 var p = v.play();
-                if (p && typeof p.catch === 'function') { p.catch(function () {}); }
+                if (p && typeof p.catch === 'function') { p.catch(function () { }); }
                 showOSD(true);
             });
 
@@ -1516,7 +1532,7 @@
             v.src = url;
             v.load();
             var pr = v.play();
-            if (pr && typeof pr.catch === 'function') { pr.catch(function () {}); }
+            if (pr && typeof pr.catch === 'function') { pr.catch(function () { }); }
             showOSD(true);
         }
     }
@@ -1639,7 +1655,7 @@
                 try {
                     var ej = JSON.parse(xhr.responseText);
                     if (ej && ej.detail) { detail = ej.detail; }
-                } catch (e2) {}
+                } catch (e2) { }
                 showError(detail + ' Verifica el backend en Ajustes > Resolver / Proxy.');
             }
         };
@@ -1827,7 +1843,7 @@
                     window.webapis.avplay.play();
                     state.isPaused = false;
                 }
-            } catch (e) {}
+            } catch (e) { }
         } else {
             var v = el('html5-player');
             if (v) {
@@ -1849,7 +1865,7 @@
                 if (deltaMs > 0) { window.webapis.avplay.jumpForward(deltaMs); }
                 else { window.webapis.avplay.jumpBackward(-deltaMs); }
             } catch (e) {
-                try { window.webapis.avplay.seekTo(Math.max(0, state.currentTimeMs + deltaMs)); } catch (e2) {}
+                try { window.webapis.avplay.seekTo(Math.max(0, state.currentTimeMs + deltaMs)); } catch (e2) { }
             }
         } else {
             var v = el('html5-player');
@@ -2023,11 +2039,11 @@
     function selectAudio(idx) {
         state.selectedAudio = idx;
         if (state.engine === 'avplay' && idx >= 0) {
-            try { window.webapis.avplay.setSelectTrack('AUDIO', idx); } catch (e) {}
+            try { window.webapis.avplay.setSelectTrack('AUDIO', idx); } catch (e) { }
         } else if (state.hlsInstance && idx >= 0) {
             state.hlsInstance.audioTrack = idx;
         } else if (state.dashInstance && idx >= 0 && state.audioTracks[idx] && state.audioTracks[idx].rawTrack) {
-            try { state.dashInstance.setCurrentTrack(state.audioTracks[idx].rawTrack); } catch (eDashA) {}
+            try { state.dashInstance.setCurrentTrack(state.audioTracks[idx].rawTrack); } catch (eDashA) { }
         }
         renderTracksModal();
         window.TizenStream.Remote.focusFirstIn(el('audio-tracks-list'));
@@ -2044,7 +2060,7 @@
                     window.webapis.avplay.setSilentSubtitle(false);
                     window.webapis.avplay.setSelectTrack('TEXT', idx);
                 }
-            } catch (e) {}
+            } catch (e) { }
         } else if (state.hlsInstance) {
             state.hlsInstance.subtitleTrack = idx;
         } else if (state.dashInstance) {
@@ -2055,7 +2071,7 @@
                     state.dashInstance.enableText(true);
                     state.dashInstance.setTextTrack(idx);
                 }
-            } catch (eDashS) {}
+            } catch (eDashS) { }
         }
         renderTracksModal();
         window.TizenStream.Remote.focusFirstIn(el('subtitle-tracks-list'));
@@ -2158,7 +2174,7 @@
                     window.webapis.avplay.restore();
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     }, false);
 
     function checkChannelsWithBackend(channels, onSuccess, onError) {
