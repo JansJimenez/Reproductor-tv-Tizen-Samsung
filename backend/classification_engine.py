@@ -43,11 +43,19 @@ MOVIE_GENRES_14 = [
 
 # Patrones estrictos de contenido sexual explicito / hentai / XXX (evita falsos positivos en terror/accion R-rated)
 _EXPLICIT_ADULT_RE = re.compile(
-    r"\b(hentai|xxx|porno|porn|pornografia|erotico|erotic|playboy|brazzers|venus\s*tv|sextreme|"
+    r"\b(hentai|xxx|porno|porn|pornografia|erotico|erotic|sexuellement|playboy|brazzers|venus\s*tv|sextreme|"
     r"redlight|dorcel|vivid\s*tv|hustler|penthouse|adult\s*channel|solo\s*adultos|cine\s*xxx|"
     r"ecchi\s*uncensored|mistreated\s*bride|itazura|g\s*spot\s*express|princess\s*lover|"
     r"love\s*selection\s*the\s*animation|overflow\s*uncensored|bible\s*black|la\s*blue\s*girl|"
     r"nsfw|18\+|only\s*adults)\b",
+    re.I,
+)
+
+# Patrones de archivos no cinematograficos (cursos, podcasts, boletines, codigos basura de Internet Archive)
+_NON_MOVIE_JUNK_RE = re.compile(
+    r"\b(guia\s+de\s+navegacion|spanishpod|encartes|vol\.\s*\d|num\.\s*\d|libro\s+completo|"
+    r"promepelixmax|84\s*ck|cursos?\s+virtual|tutorial|podcast|audiolibro|webinar|"
+    r"t\.\s*g\s*1|str5ng3r|entrevista\s+completa|conferencia|clase\s+\d)\b",
     re.I,
 )
 
@@ -140,29 +148,39 @@ def classify_movie_genre(title: str, category: str = "", description: str = "", 
     return "Drama"
 
 
-def evaluate_movie_keep(title: str, year: Any, rating: float = 0.0, tmdb_id: Any = None) -> Tuple[bool, str, bool]:
+def evaluate_movie_keep(title: str, year: Any, rating: float = 0.0, tmdb_id: Any = None, synopsis: str = "") -> Tuple[bool, str, bool]:
     """
     Retorna (keep, reason, needs_review).
     Prioriza peliculas >= 2010; conserva clasicos/franquicias y rating >= 7.2.
+    Descarta archivos no cinematograficos (podcasts, cursos, codigos basura).
     """
     norm_t = _norm_ascii(title)
+    if _NON_MOVIE_JUNK_RE.search(norm_t) or len(norm_t) <= 4:
+        return False, "non_movie_or_junk", False
+
     try:
         y = int(str(year or "").strip()[:4])
     except Exception:
         y = 0
 
+    # Extraer ano verificable del titulo o sinopsis si falta en columna year
+    if not y:
+        m_yr = re.search(r"\b(19[3-9]\d|20[0-2]\d)\b", f"{title} {synopsis}")
+        if m_yr:
+            y = int(m_yr.group(1))
+
     if _CLASSIC_WHITELIST_RE.search(norm_t):
         return True, "classic_or_franchise", False
     if y >= 2010:
-        return True, "modern_2010_plus", False
+        return True, f"modern_{y}", False
     if y > 0 and y < 2010:
         if float(rating or 0) >= 7.2:
             return True, "high_rated_classic", False
         return False, f"vintage_pre2010_low_demand ({y})", False
-    # Sin ano verificable: conservar si tiene TMDB/rating o enviar a cola de revision si es ambiguo
+    # Sin ano verificable: conservar solo si tiene TMDB/rating verificable; si no, desactivar (calidad > cantidad)
     if tmdb_id or float(rating or 0) >= 6.5:
         return True, "verified_metadata_no_year", False
-    return True, "ambiguous_no_year", True
+    return False, "unverified_no_year_no_tmdb", False
 
 
 def _ensure_adult_columns(conn: sqlite3.Connection) -> None:
@@ -227,7 +245,7 @@ def run_full_classification_audit(db_path: str = DB_PATH) -> Dict[str, Any]:
             stats["adult_movies_moved"] += 1
             continue
 
-        keep, reason, ambiguous = evaluate_movie_keep(title, year, rating, tmdb_id)
+        keep, reason, ambiguous = evaluate_movie_keep(title, year, rating, tmdb_id, desc)
         if not keep:
             cur.execute("UPDATE movies SET enabled=0 WHERE id=?", (mid,))
             stats["movies_vintage_disabled"] += 1

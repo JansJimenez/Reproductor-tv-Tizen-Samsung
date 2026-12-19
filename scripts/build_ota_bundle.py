@@ -30,6 +30,14 @@ def build_bundle(content_version: str, wgt_version: str, out_path: str, include_
     css_path = os.path.join(ROOT, "css", "styles.css")
     css_code = open(css_path, "r", encoding="utf-8").read()
     html_patches = {}
+    # Compatibilidad OTA desde WGT v10.3.1: inyectar el menu lateral actualizado (Novelas, Deportes, +18)
+    idx_path = os.path.join(ROOT, "index.html")
+    if os.path.exists(idx_path):
+        import re as _re
+        idx_html = open(idx_path, "r", encoding="utf-8").read()
+        m_nav = _re.search(r'<nav[^>]*id="sidebar-nav"[^>]*>([\s\S]*?)</nav>', idx_html, _re.I)
+        if m_nav:
+            html_patches["sidebar-nav"] = m_nav.group(1).strip()
     if visual_tag:
         css_code += (
             "\n/* OTA Visual Marker: " + visual_tag + " */\n"

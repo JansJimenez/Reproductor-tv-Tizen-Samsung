@@ -532,6 +532,22 @@
         }
     }
 
+    function isAdultHiddenItem(item) {
+        if (state.adultPinUnlocked || !item) { return false; }
+        return !!(item.isAdult || String(item.group || '') === '+18' || String(item.category || '') === '+18');
+    }
+
+    function filterAdultSafeList(list) {
+        if (!list || !list.length) { return []; }
+        if (state.adultPinUnlocked) { return list; }
+        var out = [];
+        var i;
+        for (i = 0; i < list.length; i++) {
+            if (list[i] && !isAdultHiddenItem(list[i])) { out.push(list[i]); }
+        }
+        return out;
+    }
+
     function getFavoriteItems() {
         var out = [];
         var seen = {};
@@ -539,7 +555,7 @@
         for (k in state.favorites) {
             if (Object.prototype.hasOwnProperty.call(state.favorites, k) && state.favorites[k]) {
                 var it = state.itemsById[k];
-                if (it && !seen[it.id]) {
+                if (it && !seen[it.id] && !isAdultHiddenItem(it)) {
                     seen[it.id] = true;
                     out.push(it);
                 }
@@ -1282,7 +1298,7 @@
         var out = [];
         var i;
         for (i = 0; i < pool.length && out.length < 12; i++) {
-            if (pool[i].id !== item.id) { out.push(pool[i]); }
+            if (pool[i].id !== item.id && !isAdultHiddenItem(pool[i])) { out.push(pool[i]); }
         }
         return out;
     }
@@ -1336,7 +1352,7 @@
         for (k in state.itemsById) {
             if (Object.prototype.hasOwnProperty.call(state.itemsById, k)) {
                 var it = state.itemsById[k];
-                if (it && !seen[it.id]) {
+                if (it && !seen[it.id] && !isAdultHiddenItem(it)) {
                     seen[it.id] = true;
                     pool.push(it);
                 }
@@ -1959,7 +1975,7 @@
                 anime: state.catalog.anime
             };
             var homeExtras = buildHomeExtras();
-            UI.renderHome(filteredHomeCatalog, state.favorites, Store.getContinueWatchingList(), hero, Store.getHistoryList(), homeExtras);
+            UI.renderHome(filteredHomeCatalog, state.favorites, filterAdultSafeList(Store.getContinueWatchingList()), hero, filterAdultSafeList(Store.getHistoryList()), homeExtras);
             startHeroRotation();
         } else {
             stopHeroRotation();
@@ -2015,11 +2031,11 @@
             } else if (sec === 'kids') {
                 UI.renderSimpleCollectionView('kids', 'Infantil', state.kidsItems, state.favorites, state.visibleCount, false, state.kidsLoading);
             } else if (sec === 'continue') {
-                var cList = Store.getContinueWatchingList();
+                var cList = filterAdultSafeList(Store.getContinueWatchingList());
                 registerItems(cList);
                 UI.renderSimpleCollectionView('continue', 'Continuar viendo', cList, state.favorites, state.visibleCount, true, false);
             } else if (sec === 'history') {
-                var hList = Store.getHistoryList();
+                var hList = filterAdultSafeList(Store.getHistoryList());
                 registerItems(hList);
                 UI.renderSimpleCollectionView('history', 'Historial de reproduccion', hList, state.favorites, state.visibleCount, false, false);
             } else if (sec === 'search') {

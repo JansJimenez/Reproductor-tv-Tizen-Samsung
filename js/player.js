@@ -2327,6 +2327,20 @@
             state.callbacks.isFavorite = cbs && cbs.isFavorite ? cbs.isFavorite : null;
             state.callbacks.onChannelOffline = cbs && cbs.onChannelOffline ? cbs.onChannelOffline : null;
 
+            // Compatibilidad OTA desde WGT v10.3.1: inyectar boton Modo Normal/Fluido en OSD si no existe en HTML base
+            if (!el('osd-mode-btn')) {
+                var qBtn = el('osd-quality-btn');
+                if (qBtn && qBtn.parentNode) {
+                    var mBtn = document.createElement('button');
+                    mBtn.className = 'osd-btn focusable';
+                    mBtn.id = 'osd-mode-btn';
+                    mBtn.setAttribute('data-zone', 'player');
+                    mBtn.setAttribute('data-action', 'playback-mode');
+                    mBtn.innerHTML = '<span class="osd-icon">&#9889;</span><span class="osd-label" id="osd-mode-label">Modo: Normal</span>';
+                    qBtn.parentNode.insertBefore(mBtn, qBtn.nextSibling);
+                }
+            }
+
             // En navegador de PC (!isTizen), eliminar <object id="av-player"> para evitar el cuadro blanco de complemento no compatible
             if (!hasAVPlay()) {
                 addClass(document.body, 'pc-mode');
