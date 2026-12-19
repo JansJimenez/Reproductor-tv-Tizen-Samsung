@@ -189,6 +189,7 @@
         if (copy.user) { copy.user = decodeCred(copy.user); }
         if (copy.pass) { copy.pass = decodeCred(copy.pass); }
         if (copy.apiKey) { copy.apiKey = decodeCred(copy.apiKey); }
+        if (copy.plexToken) { copy.plexToken = decodeCred(copy.plexToken); }
         if (copy.url) { copy.url = decodeCred(copy.url); }
         return copy;
     }
@@ -203,6 +204,7 @@
         if (copy.user) { copy.user = encodeCred(copy.user); }
         if (copy.pass) { copy.pass = encodeCred(copy.pass); }
         if (copy.apiKey) { copy.apiKey = encodeCred(copy.apiKey); }
+        if (copy.plexToken) { copy.plexToken = encodeCred(copy.plexToken); }
         if (copy.url && /(password=|pass=|token=|key=)/i.test(String(copy.url))) {
             copy.url = encodeCred(copy.url);
         }
@@ -214,8 +216,8 @@
         if (src.type === 'xtream') {
             return String(src.server || '') + ' · usuario protegido';
         }
-        if (src.type === 'jellyfin') {
-            return String(src.server || '') + ' · API Key protegida';
+        if (src.type === 'jellyfin' || src.type === 'emby' || src.type === 'plex') {
+            return String(src.server || '') + ' · Token/API Key protegida';
         }
         var u = String(src.url || '');
         return u.replace(/([?&](?:username|user|password|pass|token|api_key)=)[^&]+/gi, '$1****');

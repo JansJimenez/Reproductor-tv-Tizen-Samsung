@@ -1124,6 +1124,42 @@
                 '</div>' +
                 buildSourcesList('jellyfin')
             );
+        } else if (tab === 'emby_plex') {
+            formBody = (
+                '<div class="form-row-inline">' +
+                    '<div class="form-group form-col-sm">' +
+                        '<label class="form-label" for="cfg-ep-type">Tipo de Proveedor</label>' +
+                        '<select id="cfg-ep-type" class="form-input focusable" data-zone="content">' +
+                            '<option value="emby">Emby Server</option>' +
+                            '<option value="plex">Plex Media Server</option>' +
+                            '<option value="json">Catalogo JSON Remoto (Incremental)</option>' +
+                        '</select>' +
+                    '</div>' +
+                    '<div class="form-group form-col-lg">' +
+                        '<label class="form-label" for="cfg-ep-name">Nombre</label>' +
+                        '<input id="cfg-ep-name" class="form-input focusable" data-zone="content" type="text" placeholder="Ej: Mi Plex / Emby / Catalogo JSON">' +
+                    '</div>' +
+                '</div>' +
+                '<div class="form-row-inline">' +
+                    '<div class="form-group form-col-lg">' +
+                        '<label class="form-label" for="cfg-ep-server">URL del Servidor o Catalogo JSON</label>' +
+                        '<input id="cfg-ep-server" class="form-input focusable" data-zone="content" type="text" placeholder="http://servidor:8096 | :32400 | https://.../catalog.json">' +
+                    '</div>' +
+                    '<div class="form-group form-col-sm">' +
+                        '<label class="form-label" for="cfg-ep-user">User ID (solo Emby)</label>' +
+                        '<input id="cfg-ep-user" class="form-input focusable" data-zone="content" type="text" placeholder="Opcional en Plex/JSON">' +
+                    '</div>' +
+                '</div>' +
+                '<div class="form-group">' +
+                    '<label class="form-label" for="cfg-ep-token">API Key (Emby) o X-Plex-Token (Plex)</label>' +
+                    '<input id="cfg-ep-token" class="form-input focusable" data-zone="content" type="password" placeholder="Token / API Key (se guarda cifrado enc_v2)">' +
+                '</div>' +
+                '<div class="form-actions">' +
+                    '<button class="btn-primary focusable" data-zone="content" data-action="add-universal-provider">+ Guardar y Sincronizar</button>' +
+                    '<button class="btn-secondary focusable" data-zone="content" data-action="reload-all">Recargar Catalogo</button>' +
+                '</div>' +
+                buildSourcesList('emby') + buildSourcesList('plex') + buildSourcesList('json')
+            );
         } else if (tab === 'resolver') {
             var stCls = rStatus.state === 'online' ? ' resolver-status-online' :
                         (rStatus.state === 'offline' ? ' resolver-status-offline' : '');
@@ -1317,6 +1353,7 @@
                             '<button class="source-tab' + (tab === 'm3u' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="m3u">M3U</button>' +
                             '<button class="source-tab' + (tab === 'xtream' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="xtream">Xtream</button>' +
                             '<button class="source-tab' + (tab === 'jellyfin' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="jellyfin">Jellyfin</button>' +
+                            '<button class="source-tab' + (tab === 'emby_plex' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="emby_plex">Emby / Plex / JSON</button>' +
                             '<button class="source-tab' + (tab === 'resolver' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="resolver">Resolver / Proxy</button>' +
                             '<button class="source-tab' + (tab === 'meta' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="meta">Idioma / TMDB</button>' +
                             '<button class="source-tab' + (tab === 'diagnostics' ? ' active' : '') + ' focusable" data-zone="content" data-action="settings-tab" data-tab="diagnostics">Diagnostico</button>' +

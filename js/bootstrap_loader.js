@@ -27,6 +27,7 @@
     var FACTORY_SCRIPTS = [
         'js/config.js',
         'js/storage.js',
+        'js/providers.js',
         'js/parser.js',
         'js/metadata.js',
         'js/remote.js',
@@ -383,6 +384,7 @@
         var order = [
             'js/config.js',
             'js/storage.js',
+            'js/providers.js',
             'js/parser.js',
             'js/metadata.js',
             'js/remote.js',

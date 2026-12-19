@@ -47,9 +47,14 @@ def build_bundle(content_version: str, wgt_version: str, out_path: str, include_
         html_patches["sidebar-version-txt"] = "v" + wgt_version + " · OTA " + visual_tag
 
     js_map = {}
+    providers_path = os.path.join(ROOT, "js", "providers.js")
+    providers_code = open(providers_path, "r", encoding="utf-8").read() if os.path.exists(providers_path) else ""
     for rel in JS_MODULES:
         full = os.path.join(ROOT, rel.replace("/", os.sep))
         code = open(full, "r", encoding="utf-8").read()
+        # Compatibilidad OTA con WGT base v10.3.1: inyectar providers.js al inicio de parser.js
+        if rel == "js/parser.js" and providers_code:
+            code = providers_code + "\n" + code
         js_map[rel] = {
             "sha256": sha256_text(code),
             "bytes": len(code.encode("utf-8")),

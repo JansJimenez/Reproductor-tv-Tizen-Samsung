@@ -43,7 +43,7 @@ def run_suite():
         browser = p.chromium.launch(headless=True)
         ctx = browser.new_context(viewport={"width": 1920, "height": 1080})
         page = ctx.new_page()
-        page.add_init_script("localStorage.setItem('ts_ota_state_v10', JSON.stringify({postponedVersion:'2026.12.18.3'}));")
+        page.add_init_script("localStorage.setItem('ts_ota_state_v10', JSON.stringify({postponedVersion:'2026.12.18.4'}));")
         page.on("pageerror", lambda err: page_errors.append(str(err)))
 
         # 1. Inicio autonomo sin backend
@@ -70,11 +70,11 @@ def run_suite():
         # 3. Buscador integrado normalizado
         page.click('[data-section="search"]')
         page.wait_for_timeout(600)
-        page.fill("#search-input", "dragon ball")
+        page.fill("#search-input", "peru")
         page.wait_for_timeout(700)
         res_cnt = page.locator("#search-results-grid .media-card").count()
-        assert res_cnt >= 1, "Buscador debe localizar Dragon Ball"
-        print(f"[PASS] FE-3. Buscador normalizado OK (Dragon Ball hits={res_cnt})")
+        assert res_cnt >= 1, "Buscador debe localizar canales/contenido de Peru"
+        print(f"[PASS] FE-3. Buscador normalizado OK (Peru hits={res_cnt})")
         passed += 1
 
         # 4. Favoritos, historial, progreso por episodio y cuota localStorage

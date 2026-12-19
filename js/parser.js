@@ -463,7 +463,8 @@
         var lowUrl = String(item.url || '').toLowerCase();
         var detectedFormat = /\.mpd(\?|$)/i.test(lowUrl) || lowUrl.indexOf('.mpd') !== -1 ? 'DASH' :
                              (/\.m3u8(\?|$)/i.test(lowUrl) || lowUrl.indexOf('.m3u8') !== -1 ? 'HLS' :
-                             (type === 'live' ? 'LIVE' : (/\.mp4(\?|$)/i.test(lowUrl) ? 'MP4' : 'VOD')));
+                             (/\.ts(\?|$)/i.test(lowUrl) || lowUrl.indexOf('output=ts') !== -1 ? 'MPEG-TS' :
+                             (type === 'live' ? 'LIVE' : (/\.mp4(\?|$)/i.test(lowUrl) ? 'MP4' : 'VOD'))));
         var hasPlayableMedia = !!(trimStr(item.url) || item.isArchiveVod || (item.mirrors && item.mirrors.length > 0));
 
         var obj = {
@@ -1911,6 +1912,9 @@
                     fetchXtreamSource(src, function (items, ok) { doneTask(items, ok, src.name || 'Xtream', false); });
                 } else if (src.type === 'jellyfin') {
                     fetchJellyfinSource(src, function (items, ok) { doneTask(items, ok, src.name || 'Jellyfin', false); });
+                } else if (window.TizenStream.ProviderEngine && window.TizenStream.ProviderEngine.getAdapter(src.type)) {
+                    var modAdapter = window.TizenStream.ProviderEngine.getAdapter(src.type);
+                    modAdapter.loadItems(src, function (items, ok) { doneTask(items, ok, src.name || src.type, false); });
                 } else {
                     fetchCustomM3U(src, function (items, ok) { doneTask(items, ok, src.name || 'M3U', false); });
                 }

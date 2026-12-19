@@ -2448,3 +2448,109 @@ async def v1_diagnostics() -> JSONResponse:
             "last_playback_error": last_err,
         }
     )
+
+
+# ==========================================================================
+# v10.3.4 — MOTOR MULTIMEDIA UNIVERSAL (REMUX FFMPEG, SYNC INCREMENTAL, RATE LIMIT)
+# ==========================================================================
+try:
+    from . import ffmpeg_service  # type: ignore
+except ImportError:
+    import ffmpeg_service  # type: ignore
+
+_RATE_LIMIT_BUCKETS: Dict[str, List[float]] = {}
+_RATE_LIMIT_MAX_REQ = 60
+_RATE_LIMIT_WINDOW_SEC = 60.0
+
+
+def _check_rate_limit(client_ip: str, max_req: int = _RATE_LIMIT_MAX_REQ) -> bool:
+    now = time.time()
+    key = str(client_ip or "unknown")
+    bucket = [ts for ts in _RATE_LIMIT_BUCKETS.get(key, []) if (now - ts) < _RATE_LIMIT_WINDOW_SEC]
+    if len(bucket) >= max_req:
+        _RATE_LIMIT_BUCKETS[key] = bucket
+        return False
+    bucket.append(now)
+    _RATE_LIMIT_BUCKETS[key] = bucket
+    return True
+
+
+@app.get("/api/v1/remux/capabilities")
+async def v1_remux_capabilities() -> JSONResponse:
+    return JSONResponse({"ok": True, **ffmpeg_service.get_capabilities()})
+
+
+@app.post("/api/v1/remux/start")
+async def v1_remux_start(request: Request) -> JSONResponse:
+    client_ip = request.client.host if request.client else "unknown"
+    if not _check_rate_limit(client_ip, max_req=15):
+        return JSONResponse({"ok": False, "error": "Limite de solicitudes excedido (rate limit)."}, status_code=429)
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "Cuerpo JSON invalido."}, status_code=400)
+    src_url = str((body or {}).get("url") or "").strip()
+    mode = str((body or {}).get("mode") or "copy").strip()
+
+    def _ssrf_ok(u: str) -> bool:
+        ok_u, _ = source_engine.validate_url(u, allow_private_lan=False)
+        return bool(ok_u)
+
+    res = ffmpeg_service.start_remux_job(src_url, mode=mode, ssrf_validator=_ssrf_ok)
+    if not res.get("ok"):
+        return JSONResponse(res, status_code=int(res.get("status_code") or 400))
+    return JSONResponse(res)
+
+
+@app.get("/api/v1/remux/{job_id}/{filename}")
+async def v1_remux_file(job_id: str, filename: str) -> Response:
+    fpath = ffmpeg_service.resolve_job_file(job_id, filename)
+    if not fpath:
+        return JSONResponse({"ok": False, "error": "Segmento o manifiesto no disponible aun."}, status_code=404)
+    ctype = "application/vnd.apple.mpegurl" if filename.endswith(".m3u8") else "video/mp2t"
+    data = open(fpath, "rb").read()
+    return Response(content=data, media_type=ctype, headers={"Cache-Control": "no-cache"})
+
+
+@app.delete("/api/v1/remux/{job_id}")
+async def v1_remux_stop(job_id: str) -> JSONResponse:
+    stopped = ffmpeg_service.stop_job(job_id)
+    return JSONResponse({"ok": stopped, "job_id": job_id})
+
+
+@app.get("/api/v1/sync/incremental")
+async def v1_sync_incremental(
+    request: Request,
+    since: int = Query(0, ge=0),
+    max_channels: int = Query(2500, ge=10, le=3000),
+    max_movies: int = Query(500, ge=10, le=1000),
+    max_series: int = Query(300, ge=10, le=600),
+) -> Response:
+    """Sincronizacion dinamica e incremental con soporte ETag/304 para bajo consumo en Tizen 3.0."""
+    client_ip = request.client.host if request.client else "unknown"
+    if not _check_rate_limit(client_ip, max_req=40):
+        return JSONResponse({"ok": False, "error": "Rate limit excedido."}, status_code=429)
+    data = db.export_autonomous_catalog(
+        max_channels=max_channels,
+        max_movies=max_movies,
+        max_series=max_series,
+        since=since,
+    )
+    payload = {
+        "ok": True,
+        "incremental": since > 0,
+        "since": since,
+        "server_time": int(time.time()),
+        "counts": {
+            "channels": len(data.get("channels", [])),
+            "movies": len(data.get("movies", [])),
+            "series": len(data.get("series", [])),
+            "anime": len(data.get("anime", [])),
+        },
+        "data": data,
+    }
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    etag = '"' + hashlib.sha256(raw).hexdigest()[:24] + '"'
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+    return Response(content=raw, media_type="application/json", headers={"ETag": etag, "Cache-Control": "public, max-age=60"})

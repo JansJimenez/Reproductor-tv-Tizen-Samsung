@@ -2888,6 +2888,30 @@
             return;
         }
 
+        if (action === 'add-universal-provider') {
+            var epType = document.getElementById('cfg-ep-type') ? trimStr(document.getElementById('cfg-ep-type').value) : 'emby';
+            var epName = trimStr(document.getElementById('cfg-ep-name').value) || epType.toUpperCase();
+            var epSrv = trimStr(document.getElementById('cfg-ep-server').value);
+            var epUsr = trimStr(document.getElementById('cfg-ep-user').value);
+            var epTok = trimStr(document.getElementById('cfg-ep-token').value);
+            if (!epSrv) { UI.showToast('Ingresa la URL del servidor o catalogo JSON.'); return; }
+            if (epType === 'json') {
+                state.settings.sources.push({ id: 'src_json_' + new Date().getTime(), type: 'json', name: epName, url: epSrv, incremental: true, enabled: true });
+            } else if (epType === 'plex') {
+                if (!epTok) { UI.showToast('Ingresa tu X-Plex-Token.'); return; }
+                state.settings.sources.push({ id: 'src_plex_' + new Date().getTime(), type: 'plex', name: epName, server: epSrv, apiKey: epTok, plexToken: epTok, enabled: true });
+            } else {
+                if (!epUsr || !epTok) { UI.showToast('Completa User ID y API Key de Emby.'); return; }
+                state.settings.sources.push({ id: 'src_emby_' + new Date().getTime(), type: 'emby', name: epName, server: epSrv, userId: epUsr, apiKey: epTok, enabled: true });
+            }
+            Store.saveSettings(state.settings);
+            UI.showToast('Proveedor ' + epType.toUpperCase() + ' guardado (cifrado enc_v2). Sincronizando...');
+            UI.renderSettingsView(state.settings, getDeviceInfo(), state.catalog, 'emby_plex');
+            Remote.focusFirstIn(document.getElementById('view-container'));
+            reloadAllSources(true);
+            return;
+        }
+
         if (action === 'add-jellyfin') {
             var jn = trimStr(document.getElementById('cfg-jf-name').value) || 'Jellyfin Local';
             var js = trimStr(document.getElementById('cfg-jf-server').value);

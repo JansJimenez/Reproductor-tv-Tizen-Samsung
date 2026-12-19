@@ -481,6 +481,21 @@
         }
         reportStreamErrorToBackend(rawUrl, reason);
 
+        // Renovacion autorizada de enlace caducado (Xtream / Emby / Plex / Jellyfin) antes de descartar servidor
+        if (!state.urlRenewAttempted && window.TizenStream.ProviderEngine && typeof window.TizenStream.ProviderEngine.refreshExpiredUrl === 'function' && window.TizenStream.Storage) {
+            state.urlRenewAttempted = true;
+            var curSettings = window.TizenStream.Storage.getSettings();
+            var renewHandled = false;
+            window.TizenStream.ProviderEngine.refreshExpiredUrl(state.currentItem, curSettings, function (freshUrl) {
+                if (freshUrl && freshUrl !== rawUrl) {
+                    renewHandled = true;
+                    showLoader('Renovando enlace autorizado del proveedor...');
+                    resolveAndPlayUrl(freshUrl, true);
+                }
+            });
+            if (renewHandled) { return; }
+        }
+
         // En Samsung TV (AVPlay): si fallo la reproduccion directa, reintentar esa misma URL via Proxy antes de saltar/marcar caido
         if (state.engine === 'avplay' && resolverBase && rawUrl && !state.mirrorProxyUsed && !isEmbedUrl(rawUrl)) {
             state.mirrorProxyUsed = true;
@@ -1732,6 +1747,7 @@
         state.reconnectAttempted = false;
 
         state.failoverAttempts = 0;
+        state.urlRenewAttempted = false;
         var savedProg = (!item.isLive && window.TizenStream.Storage) ? window.TizenStream.Storage.getProgressFor(item.id) : null;
         state.resumeMs = typeof resumeMs === 'number' ? resumeMs : (savedProg ? savedProg.currentMs : 0);
 

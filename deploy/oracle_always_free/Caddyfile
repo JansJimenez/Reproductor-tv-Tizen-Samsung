@@ -1,0 +1,7 @@
+{$DOMAIN} {
+    # TLS 1.2+ automatico (Let's Encrypt) compatible con Chromium 47 / Samsung Tizen 3.0
+    encode gzip
+    reverse_proxy tizenstream-backend:8000 {
+        flush_interval -1
+    }
+}

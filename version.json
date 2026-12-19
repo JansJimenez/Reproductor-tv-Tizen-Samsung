@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.18.4",
-  "content_version": "2026.12.18.4",
+  "version": "2026.12.18.5",
+  "content_version": "2026.12.18.5",
   "wgt_version": "10.3.1",
   "min_compatible_version": "10.3.0",
   "release_date": "2026-12-19",
@@ -12,12 +12,12 @@
     "Separacion independiente entre version base del paquete WGT y version del contenido/codigo OTA."
   ],
   "download_url": "https://raw.githubusercontent.com/JansJimenez/Reproductor-tv-Tizen-Samsung/main/ota/ota_bundle.json",
-  "download_size_bytes": 2129569,
-  "sha256": "9cc79d8029578a0569652e64ced89100504f8d2850950807bc64aa949bb9aff5",
+  "download_size_bytes": 1951660,
+  "sha256": "10a1dc8e674289667959c64c396d3d5d7e9c1d771a55159a0fb8e6c1c061d87a",
   "signature": {
     "algorithm": "RSASSA-PKCS1-v1_5-SHA256",
     "key_id": "tizenstream-rsa2048-v1",
-    "value": "7004aa9b5ef112e393517b8d4612544b6edd9ba4d4240a7678b3385209a0895e3e2fcafb2267e3019bde83457fcf75cdf7664f48bd05682e1a90e65b0ea98dc21d572b27e085d5735e860538e4445a9e7f87c7970a32834ce7b982f92d8cdb1f129f8dec379c1f9fccf4294fbe0c475c89169f5d3078d97e16a9bdd97645411a396377d3dc8de7aa602cf362e41308bf39fef2bfe1c636d014b5fe080dad2806ba94f104b53f41b03cc3f8c6347d536fc7994fd4c2c7b74fd68361da55e3be1b8cf6066efd37cad8a880e4a4e7ccefbb50bb8365b2fa46c1796f641459f9fcbb4294066cd39d2d93c65612794a340ede243f31e16ec88e40a2a5bfc44f9fae71"
+    "value": "3b913e832703d49c1484b9cae461a687d32765d8d83904a1259ac2adddfe723feac589fc26bf5a41fb8c728cb3c1f7a2cd22e119d86edf9f1b6e79188db0a5fe1bef91adf710df2f5b047cdf9b800932b6e03e998dd781d09fbb355f3afd3d932f0752fe83b56f35315787bd4bddece2234dd64f7ca60d9795f2f0905f4b4c15246cc1cf5b7d4436a4ee83573aa0ad0db91ad410d3a772d0f7ac5c23ef72b45c78f3d2f03a4b34ae2bd7658461fafd91e9739ad8b3bc2cc8702db66483d494d9a96b39e2f11b2a2186e7070eb2562de968b47610368977d443d1a0af441172289f9212db926f98dbca1d893bcd31c7d5ea7d4541a356ed394187e34e0ad5ee4c"
   },
   "components": {
     "catalog": {
